@@ -53,7 +53,6 @@ public class MainMenu : MonoBehaviour
             ModalMenu.InjectButton(panelPrincipal, "Récords", () => { ReproducirClic(); ModalMenu.OpenRecords(); }, "Btn_Salir");
             CrearTitulo();
             CrearSplash();
-            ColocarBotones();
 
             // En el navegador no se puede cerrar el juego: fuera el botón de salir
             if (Application.platform == RuntimePlatform.WebGLPlayer)
@@ -61,8 +60,11 @@ public class MainMenu : MonoBehaviour
                 Transform salir = FindDeep(panelPrincipal.transform, "Btn_Salir");
                 if (salir != null) salir.gameObject.SetActive(false);
             }
+            ColocarBotones();
             MenuButtonFx.Decorate(panelPrincipal, true);
         }
+        // Volviendo de un nivel: directos al mapa
+        if (Campaign.ReturnToMap) AbrirMapa();
         if (panelCreditos != null)
         {
             // Sin la imagen de fondo, los créditos necesitan su propio panel oscuro
@@ -241,12 +243,26 @@ public class MainMenu : MonoBehaviour
         rt.sizeDelta = new Vector2(0f, 50f);
     }
 
+    // "Empezar aventura" abre el mapa de La Vuelta a España
     public void EmpezarJuego()
     {
-        if (ModalMenu.IsOpen) return;
+        if (ModalMenu.IsOpen || WorldMap.IsOpen) return;
         if (SceneFader.Busy) return;
         ReproducirClic();
-        SceneFader.Load("SampleScene");
+        AbrirMapa();
+    }
+
+    private void AbrirMapa()
+    {
+        if (panelPrincipal != null) panelPrincipal.SetActive(false);
+        WorldMap.Open(() =>
+        {
+            if (panelPrincipal != null)
+            {
+                panelPrincipal.SetActive(true);
+                MenuButtonFx.SelectFirst(panelPrincipal);
+            }
+        });
     }
 
     public void AbrirCreditos()

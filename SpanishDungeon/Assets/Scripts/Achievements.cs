@@ -39,6 +39,8 @@ public static class Achievements
         new Def("iberico",   "Ibérico de bellota",            "Completa la mazmorra en dificultad Ibérico."),
         new Def("album",     "El álbum de la abuela",         "Consigue las 10 estampitas distintas (entre todas tus partidas)."),
         new Def("futbol",    "Futbolista de barrio",          "Patea 25 latas en total."),
+        new Def("matricula", "Matrícula de honor",           "Consigue 3 estrellas en un nivel de La Vuelta."),
+        new Def("vuelta",    "La Vuelta a España",            "Derrota a los seis jefes de La Vuelta."),
         new Def("todo",      "Spanish Dungeon al completo",   "Desbloquea todos los demás logros."),
     };
 
@@ -107,6 +109,17 @@ public static class Achievements
     public static void OnMulta() { RunStats.Multas++; if (RunStats.Multas >= 3) Unlock("multazo"); }
     public static void OnSmash() { if (AddCounter("rotos") >= 15) Unlock("vandalo"); }
     public static void OnSiesta() => Unlock("siesta");
+    public static void OnLevelComplete(int stars, bool boss)
+    {
+        if (stars >= 3) Unlock("matricula");
+        if (boss)
+        {
+            bool all = true;
+            for (int w = 0; w < Campaign.Worlds.Length; w++)
+                if (!Campaign.Completed(w, Campaign.Worlds[w].levels.Length - 1)) all = false;
+            if (all) Unlock("vuelta");
+        }
+    }
     public static void OnKick() { if (AddCounter("latas") >= 25) Unlock("futbol"); }
     public static void OnBocadillo() { if (AddCounter("bocadillos") >= 3) Unlock("bocata"); }
     public static void OnPigeon() { if (AddCounter("palomas") >= 20) Unlock("palomas"); }

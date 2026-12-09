@@ -131,6 +131,7 @@ public class PauseManager : MonoBehaviour
     public void SalirAlMenu()
     {
         if (ModalMenu.IsOpen) return;
+        Campaign.ReturnToMap = Campaign.Active;
         SceneFader.Load("MenuPrincipal");
     }
 }

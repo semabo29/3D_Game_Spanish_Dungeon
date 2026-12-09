@@ -48,6 +48,7 @@ public class DoorController : MonoBehaviour
         Guiri[] activeGuiris = FindObjectsByType<Guiri>(FindObjectsSortMode.None);
 
         Pedro[] activePedros = FindObjectsByType<Pedro>(FindObjectsSortMode.None);
+        if (FindObjectsByType<ZoneBoss>(FindObjectsSortMode.None).Length > 0) return;
 
         if (activePatrols.Length == 0 && activeBasics.Length == 0 && activeGuiris.Length == 0 && activePedros.Length == 0)
         {

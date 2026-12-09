@@ -14,7 +14,8 @@ public class GameHUD : MonoBehaviour
     private static readonly string[] RoomNames =
     {
         "San Fermín", "La Plaza de Toros", "Las Ramblas", "Benidorm", "La Mancha",
-        "La A-7", "Magaluf", "La Feria de Abril", "Lloret de Mar", "El Congreso"
+        "La A-7", "Magaluf", "La Feria de Abril", "Lloret de Mar", "El Congreso",
+        "Los Pirineos", "Tabernas", "Madrid"
     };
 
     private static readonly string[] RoomTaglines =
@@ -28,7 +29,10 @@ public class GameHUD : MonoBehaviour
         "Lo que pasa en Magaluf, se queda en Magaluf",
         "Rebujito, farolillos y sevillanas",
         "Sangría tibia y guiris a la plancha",
-        "Se abre la sesión. Último debate"
+        "Se abre la sesión. Último debate",
+        "Abrígate, que refresca",
+        "Cincuenta grados a la sombra",
+        "Atascos, terrazas y cañas"
     };
 
     public const int TotalRooms = 10;
@@ -81,7 +85,7 @@ public class GameHUD : MonoBehaviour
     private GameObject bossBar;
     private Image bossFill;
     private TextMeshProUGUI bossLabel;
-    private PedroStats trackedBoss;
+    private IBossHealth trackedBoss;
 
     private TextMeshProUGUI endStatsText;
 
@@ -546,7 +550,8 @@ public class GameHUD : MonoBehaviour
         else
         {
             if (!bossBar.activeSelf && !runEnded) bossBar.SetActive(true);
-            float target = (float)trackedBoss.VidasActuales / Mathf.Max(1, trackedBoss.maxVidas);
+            if (trackedBoss is UnityEngine.Object uo && uo == null) { trackedBoss = null; return; }
+            float target = (float)trackedBoss.BossHP / Mathf.Max(1, trackedBoss.BossMaxHP);
             Vector3 s = bossFill.rectTransform.localScale;
             s.x = Mathf.MoveTowards(s.x, target, dt * 2f);
             bossFill.rectTransform.localScale = s;
@@ -669,6 +674,14 @@ public class GameHUD : MonoBehaviour
     public void SetRoom(int room)
     {
         currentRoom = room;
+        if (Campaign.Active)
+        {
+            // En La Vuelta: código del nivel y su nombre; sin puntitos de sala ni crono clásico
+            roomLabel.text = Campaign.CurrentCode + "  ·  " + Campaign.Current.name.ToUpperInvariant();
+            foreach (Image d in roomDots) if (d != null) d.gameObject.SetActive(false);
+            if (timerText != null) timerText.gameObject.SetActive(false);
+            return;
+        }
         string name = GetRoomName(Mathf.Min(room, TotalRooms)).ToUpperInvariant();
         roomLabel.text = (room >= TotalRooms ? "SALA FINAL" : "SALA " + room + "/" + TotalRooms) + "  ·  " + name;
     }
@@ -695,9 +708,10 @@ public class GameHUD : MonoBehaviour
         siestaOverlay.color = c;
     }
 
-    public void RegisterBoss(PedroStats boss)
+    public void RegisterBoss(IBossHealth boss)
     {
         trackedBoss = boss;
+        if (bossLabel != null && boss != null) bossLabel.text = boss.BossName;
         bossFill.rectTransform.localScale = Vector3.one;
     }
 
@@ -705,9 +719,18 @@ public class GameHUD : MonoBehaviour
     {
         if (bannerRoutine != null) StopCoroutine(bannerRoutine);
         SetRoom(room);
-        bannerTitle.text = room >= TotalRooms ? "SALA FINAL" : "SALA " + room;
-        bannerSubtitle.text = GetRoomName(room);
-        bannerTagline.text = GetRoomTagline(room);
+        if (Campaign.Active)
+        {
+            bannerTitle.text = Campaign.Current.IsBoss ? "ZONA " + (Campaign.WorldIndex + 1) + " · JEFE" : "NIVEL " + Campaign.CurrentCode;
+            bannerSubtitle.text = Campaign.Current.name;
+            bannerTagline.text = Campaign.Current.tagline;
+        }
+        else
+        {
+            bannerTitle.text = room >= TotalRooms ? "SALA FINAL" : "SALA " + room;
+            bannerSubtitle.text = GetRoomName(room);
+            bannerTagline.text = GetRoomTagline(room);
+        }
         bannerRoutine = StartCoroutine(FadeGroup(bannerGroup, 0.25f, 1.8f, 0.6f));
     }
 
@@ -758,6 +781,11 @@ public class GameHUD : MonoBehaviour
 
         string record = newRecord ? "<color=#FFD21A>¡NUEVO RÉCORD!</color>" : "Récord: " + RunStats.HighScore;
         string reached = victory ? "<color=#7CF08A>¡Mazmorra completada!</color>" : "Llegaste a la sala " + room + " (" + GetRoomName(room) + ")";
+        if (Campaign.Active)
+        {
+            reached = "Caíste en el nivel " + Campaign.CurrentCode + " (" + Campaign.Current.name + ")";
+            record = "<color=#FFD21A>Pulsa REINICIAR para volver a intentarlo</color>";
+        }
         string cause = (!victory && !string.IsNullOrEmpty(RunStats.DeathCause))
             ? "<color=#FF8A80>Causa de la muerte: " + RunStats.DeathCause + "</color>\n"
             : "";

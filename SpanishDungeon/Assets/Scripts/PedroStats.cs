@@ -2,8 +2,12 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic; 
 
-public class PedroStats : MonoBehaviour
+public class PedroStats : MonoBehaviour, IBossHealth
 {
+    public int BossHP => vidasActuales;
+    public int BossMaxHP => maxVidas;
+    public string BossName => "PEDRO, EL PRESIDENTE";
+
     [Header("Estadísticas de Pedro")]
     public int maxVidas = 3;
     private int vidasActuales;

@@ -158,6 +158,9 @@ public static class MusicSynth
             case 8: return Style.Sevillanas;
             case 9: return Style.Verano;
             case 10: return Style.Boss;
+            case 11: return Style.Mancha;      // jota aragonesa para los Pirineos
+            case 12: return Style.Carretera;   // wéstern de carretera para Tabernas
+            case 13: return Style.Pasodoble;   // Madrid castizo
             default: return Style.Menu;
         }
     }

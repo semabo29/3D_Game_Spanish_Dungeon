@@ -67,6 +67,19 @@
 - 🎊 Partículas ambientales: confeti y pañuelos, hojas, polvo, luciérnagas y hasta **papeles del BOE** cayendo en el Congreso.
 - 🎏 Guirnaldas de banderines y farolillos que se balancean sobre las salas, y **palomas** que picotean y salen volando ("¡Currucucú!").
 
+**La Vuelta a España (modo principal, nuevo)**
+- 🗺️ **Mapa de España** con seis zonas que se desbloquean una tras otra, cada una con su ambiente, su música, sus niveles y su jefe:
+  1. **Fiestas de España** (San Fermín, Estafeta, plaza de toros, Feria) → jefe **El Morlaco**, que embiste en línea recta: esquívalo y pégale cuando se estampe.
+  2. **Costa de Cemento** (Ramblas, Benidorm, Magaluf, Lloret) → **La Gaviota Reina**, que cae en picado a por tu bocata.
+  3. **La Mancha** (campos, la A-7, Campo de Criptana) → **El Gigante de las Aspas**, que barre en cruz y en aspa hasta marearse.
+  4. **Pirineos Nevados** (Valle de Arán, puerto de montaña, Aneto; nieve y abismos) → **El Basajaun**, el señor del bosque, que lanza aludes.
+  5. **Desierto de Tabernas** (poblado del Oeste, rambla seca, mar de plástico; un infierno de calor) → **El Sheriff de Tabernas**, que dispara en cruz.
+  6. **Madrid** (Gran Vía, Carrera de San Jerónimo) → **Pedro, el Presidente**.
+- ⭐ **Estrellas por tiempo**: cada nivel da 1, 2 o 3 estrellas según lo rápido que lo superes. El crono muestra en todo momento las estrellas que aún puedes conseguir; se guardan las estrellas y el mejor tiempo.
+- 🏁 **Pantalla de nivel superado** con las estrellas apareciendo una a una, tu tiempo, el récord y los botones *Siguiente*, *Repetir* y *Mapa*.
+- La **ruta clásica** de 10 salas seguidas (con chiringuito y estampitas) sigue disponible desde el mapa.
+- Logros nuevos: "Matrícula de honor" (3 estrellas en un nivel) y "La Vuelta a España" (los seis jefes).
+
 **Física y animación (nuevo)**
 - 🧱 **La sala se monta sola** al entrar: el suelo emerge desde el jugador, las paredes caen del cielo y el resto aparece con un saltito.
 - 🐸 Animación procedural de personajes: saltito al avanzar, *squash & stretch*, respiración, contoneo, embestida al atacar y polvo al aterrizar.
@@ -84,7 +97,7 @@
 
 **Humor (nuevo)**
 - Frases de cada sala ("Esos no son gigantes, son molinos", "Radar a 300 metros. Sonría"…), gritos específicos para cada enemigo, **causa de la muerte** en la pantalla de Game Over ("pinchado como una aceituna", "víctima de un decreto ley"…), consejos de la abuela en el menú de pausa y frases en el menú principal.
-- 🏅 **Logros** con nombre propio (27 en total) ("Más rico que un emérito", "Gravedad 1 - Torrento 0", "Espantapalomas"…), con aviso en pantalla y menú de logros.
+- 🏅 **Logros** con nombre propio (29 en total) ("Más rico que un emérito", "Gravedad 1 - Torrento 0", "Espantapalomas"…), con aviso en pantalla y menú de logros.
 
 **Interfaz, accesibilidad y control (nuevo)**
 - ❤️ HUD nuevo: corazones y monedas en *pixel art*, barra de la lotería, progreso de salas, power-ups activos, latido y viñeta roja cuando te queda un corazón, fundido entre salas y tutorial en las primeras partidas.
@@ -353,6 +366,19 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 - 🎊 Ambient particles: confetti, leaves, dust, fireflies and even **official bulletins** raining down on the Congress.
 - 🎏 Swaying bunting and paper lanterns over the rooms, plus **pigeons** that peck around and fly off when you get close.
 
+**La Vuelta a España (main mode, new)**
+- 🗺️ **Map of Spain** with six zones unlocked one after another, each with its own setting, music, levels and boss:
+  1. **Fiestas de España** (San Fermín, Estafeta, bullring, Feria) → boss **El Morlaco**, a bull that charges in straight lines: dodge it and hit it when it crashes.
+  2. **Costa de Cemento** (Ramblas, Benidorm, Magaluf, Lloret) → **La Gaviota Reina**, a seagull queen that dive-bombs your sandwich.
+  3. **La Mancha** (fields, the A-7, Campo de Criptana) → **El Gigante de las Aspas**, a windmill giant that sweeps in crosses until it gets dizzy.
+  4. **Pirineos Nevados** (Val d'Aran, mountain pass, Aneto; snow and chasms) → **El Basajaun**, the forest lord, who throws avalanches.
+  5. **Desierto de Tabernas** (western town, dry riverbed, sea of greenhouses; a heat inferno) → **El Sheriff de Tabernas**, who shoots in a cross.
+  6. **Madrid** (Gran Vía, Carrera de San Jerónimo) → **Pedro, el Presidente**.
+- ⭐ **Stars by time**: each level awards 1, 2 or 3 stars depending on how fast you clear it. The timer always shows the stars you can still get; stars and best times are saved.
+- 🏁 **Level clear screen** with stars popping in one by one, your time, the record and *Next*, *Retry* and *Map* buttons.
+- The **classic 10-room run** (with the beach bar and holy cards) is still available from the map.
+- New achievements: "Matrícula de honor" (3 stars on a level) and "La Vuelta a España" (all six bosses).
+
 **Physics and animation (new)**
 - 🧱 **Rooms assemble themselves**: the floor rises outwards from the player, walls drop from the sky and everything else pops in.
 - 🐸 Procedural character animation: hop on each step, squash & stretch, breathing, waddle, lunge on attack and landing dust.
@@ -370,7 +396,7 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 
 **Humour (new)**
 - Per-room taglines, enemy-specific kill shouts, a **cause of death** on the Game Over screen, grandma's tips on the pause menu and splash lines on the main menu.
-- 🏅 **Achievements** with tongue-in-cheek names (27 in total), with on-screen pop-ups and an achievements menu.
+- 🏅 **Achievements** with tongue-in-cheek names (29 in total), with on-screen pop-ups and an achievements menu.
 
 **UI, accessibility and controls (new)**
 - ❤️ New HUD: pixel-art hearts and coins, lottery bar, room progress, active power-ups, heartbeat and red vignette on your last heart, fade between rooms and a tutorial for the first runs.

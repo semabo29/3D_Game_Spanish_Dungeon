@@ -15,7 +15,7 @@ public class Backdrop : MonoBehaviour
     // Capa propia para iluminar el fondo con su propia luz
     public const int BackdropLayer = 31;
 
-    private enum Ambient { None, Confetti, Leaves, Dust, Fireflies, Papers }
+    private enum Ambient { None, Confetti, Leaves, Dust, Fireflies, Papers, Snow }
 
     private class Theme
     {
@@ -144,6 +144,21 @@ public class Backdrop : MonoBehaviour
             case 9: // Lloret de Mar al atardecer
                 t.skyTop = C("#FF6F61"); t.skyHorizon = C("#FFC07A"); t.groundTop = C("#3A6FA8"); t.groundBottom = C("#173E6A");
                 t.light = new Color(1f, 0.8f, 0.65f); t.lightIntensity = 1f; t.ambient = new Color(0.55f, 0.46f, 0.46f); t.birds = true;
+                break;
+            case 11: // Pirineos nevados
+                t.skyTop = C("#4E9BE8"); t.skyHorizon = C("#E6F4FF"); t.groundTop = C("#F4FAFF"); t.groundBottom = C("#B8CCE0");
+                t.light = new Color(0.92f, 0.96f, 1f); t.lightIntensity = 1.1f; t.ambient = new Color(0.6f, 0.65f, 0.75f);
+                t.particles = Ambient.Snow; t.particleColors = new[] { C("#FFFFFF"), C("#E6F2FF") }; t.birds = true;
+                break;
+            case 12: // Desierto de Tabernas, a cincuenta grados
+                t.skyTop = C("#F2A23A"); t.skyHorizon = C("#FFE7A8"); t.groundTop = C("#E0A35C"); t.groundBottom = C("#A8642E");
+                t.light = new Color(1f, 0.85f, 0.62f); t.lightIntensity = 1.25f; t.ambient = new Color(0.62f, 0.5f, 0.42f);
+                t.particles = Ambient.Dust; t.particleColors = new[] { C("#F0C080"), C("#D99A5A") };
+                break;
+            case 13: // Madrid, atardecer castizo
+                t.skyTop = C("#4A6FD0"); t.skyHorizon = C("#FFB88A"); t.groundTop = C("#B8B0A6"); t.groundBottom = C("#7A746C");
+                t.light = new Color(1f, 0.86f, 0.72f); t.lightIntensity = 1.05f; t.ambient = new Color(0.55f, 0.5f, 0.52f);
+                t.particles = Ambient.Leaves; t.particleColors = new[] { C("#C0CA33"), C("#E0A030") }; t.birds = true;
                 break;
             default: // El Congreso, tormenta política
                 t.skyTop = C("#2A0A16"); t.skyHorizon = C("#B8402A"); t.groundTop = C("#6B5A50"); t.groundBottom = C("#2E2622");
@@ -438,6 +453,32 @@ public class Backdrop : MonoBehaviour
                 Sea(200f, 20, 4);
                 break;
 
+            case 11: // Pirineos: cumbres nevadas, pinos y una borda
+                Place(VoxelModels.Sun(false), 5.5f, 3.4f, 600f, 0.02f, false);
+                Clouds(4, 2.6f, 3.9f);
+                Row(i => ZoneModels.Mountain(i), -17f, 17f, Horizon - 0.5f, 440f, 0.04f, -3f, -1f, 40);
+                Row(i => ZoneModels.Mountain(i + 10), -16f, 16f, Horizon - 0.45f, 400f, 0.05f, -2f, 0f, 41, 0.8f);
+                Place(ZoneModels.Chalet(0), 4f, Horizon - 0.25f, 300f, 0.08f);
+                for (int r = 0; r < 3; r++)
+                    Row(i => ZoneModels.Pine(i + r * 5), -14f, 14f, Horizon - 0.4f - r * 0.8f, 280f - r * 8f, 0.09f + r * 0.01f, 0.3f, 1.2f, 42 + r);
+                break;
+
+            case 12: // Tabernas: mesetas rojas, cactus y un poblado del Oeste
+                Place(VoxelModels.Sun(true), -5f, 3.5f, 600f, 0.02f, false, 1.4f);
+                Row(i => ZoneModels.Mesa(i), -17f, 17f, Horizon - 0.4f, 430f, 0.04f, -1f, 2f, 50);
+                Row(i => ZoneModels.Saloon(i), -12f, 2f, Horizon - 0.2f, 320f, 0.07f, 0.3f, 0.8f, 51);
+                for (int r = 0; r < 3; r++)
+                    Row(i => ZoneModels.Cactus(i + r * 4), -14f, 14f, Horizon - 0.5f - r * 0.8f, 260f - r * 8f, 0.09f + r * 0.01f, 1f, 3f, 52 + r);
+                break;
+
+            case 13: // Madrid: la Gran Vía, el Oso y el Madroño
+                Place(VoxelModels.Sun(false), 5f, 2.4f, 600f, 0.02f, false, 1.2f);
+                Clouds(3, 2.6f, 3.9f, new Color(1f, 0.85f, 0.8f));
+                Row(i => ZoneModels.GranViaBuilding(i, false), -15f, 15f, Horizon - 0.2f, 320f, 0.07f, 0.05f, 0.25f, 60);
+                Place(ZoneModels.OsoMadrono(), -3f, Horizon - 0.35f, 270f, 0.09f);
+                Row(i => VoxelModels.OliveTree(i + 50), -14f, 14f, Horizon - 0.5f, 250f, 0.1f, 1.5f, 3f, 61);
+                break;
+
             default: // El Congreso, bajo una tormenta
                 Clouds(6, 2.2f, 3.9f, new Color(0.45f, 0.38f, 0.42f));
                 Place(VoxelModels.Congreso(), 0f, Horizon - 0.2f, 320f, 0.07f);
@@ -512,6 +553,19 @@ public class Backdrop : MonoBehaviour
 
         switch (theme.particles)
         {
+            case Ambient.Snow:
+                main.startLifetime = new ParticleSystem.MinMaxCurve(7f, 11f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.11f);
+                emission.rateOverTime = 22f;
+                shape.position = new Vector3(0f, 5f, 0f);
+                shape.scale = new Vector3(18f, 0.5f, 2f);
+                vel.x = new ParticleSystem.MinMaxCurve(-0.3f, 0.1f);
+                vel.y = new ParticleSystem.MinMaxCurve(-0.9f, -0.5f);
+                vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+                noise.strength = 0.4f;
+                noise.frequency = 0.5f;
+                break;
+
             case Ambient.Confetti:
             case Ambient.Leaves:
             case Ambient.Papers:

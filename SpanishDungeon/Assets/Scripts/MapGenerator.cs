@@ -79,8 +79,29 @@ public class MapGenerator : MonoBehaviour
 
     void Start()
     {
+        if (Campaign.Active)
+        {
+            // La Vuelta a España: un nivel suelto con su ambiente, su crono y quizá su jefe
+            LevelRunner.Create();
+            LoadMapFromFile(-1);
+            if (Campaign.Current.crumble) crumbleCoroutine = StartCoroutine(CrumbleFloorRoutine(5));
+            return;
+        }
         LoadMapFromFile(0);
         crumbleCoroutine = StartCoroutine(CrumbleFloorRoutine(1));
+    }
+
+    // Texto del nivel de la campaña: "SalaN" sale de los mapas de la escena; el resto, de Resources
+    private string CampaignMapText()
+    {
+        string map = Campaign.Current.map;
+        if (map.StartsWith("Sala"))
+        {
+            int n;
+            if (int.TryParse(map.Substring(4), out n) && n >= 1 && n <= mapFiles.Length) return mapFiles[n - 1].text;
+        }
+        TextAsset ta = Resources.Load<TextAsset>(map);
+        return ta != null ? ta.text : mapFiles[0].text;
     }
 
     void Update()
@@ -93,6 +114,16 @@ public class MapGenerator : MonoBehaviour
         {
             PlayerStats ps = PlayerController.Instance.GetComponent<PlayerStats>();
             if (ps != null) ModalMenu.OpenShop(ps, ps.currentRoom, null);
+        }
+        if (Campaign.Active)
+        {
+            // Pruebas en la Vuelta: N supera el nivel, J va al jefe de la zona, 1-6 a cada zona
+            if (Input.GetKeyDown(KeyCode.N) && PlayerController.Instance != null && LevelRunner.Instance != null)
+                LevelRunner.Instance.Complete(PlayerController.Instance.GetComponent<PlayerStats>());
+            if (Input.GetKeyDown(KeyCode.J)) { Campaign.Start(Campaign.WorldIndex, Campaign.CurrentWorld.levels.Length - 1); SceneFader.Load("SampleScene"); }
+            for (int w = 0; w < Campaign.Worlds.Length; w++)
+                if (Input.GetKeyDown(KeyCode.Alpha1 + w)) { Campaign.Start(w, 0); SceneFader.Load("SampleScene"); }
+            return;
         }
         // Modo pruebas: V gana la partida (para probar la pantalla de victoria)
         if (Input.GetKeyDown(KeyCode.V) && PlayerController.Instance != null)
@@ -173,18 +204,20 @@ public class MapGenerator : MonoBehaviour
 
     private void LoadMapFromFile(int mapIndex)
     {
-        if (mapIndex < 0 || mapIndex >= mapFiles.Length) return;
+        bool campaign = mapIndex < 0 && Campaign.Active;
+        if (!campaign && (mapIndex < 0 || mapIndex >= mapFiles.Length)) return;
 
-        string[] lines = mapFiles[mapIndex].text.Trim().Split('\n');
+        string[] lines = (campaign ? CampaignMapText() : mapFiles[mapIndex].text).Trim().Split('\n');
         currentMapLength = lines.Length;
 
-        RoomLayout layout = new RoomLayout { room = mapIndex + 1, lines = lines.Length };
+        int room = campaign ? Campaign.Current.theme : mapIndex + 1;
+        RoomLayout layout = new RoomLayout { room = room, lines = lines.Length };
         Layout = layout;
         DoorController.AnyOpen = false;
 
         // Salas en espejo al azar: la misma sala, pero cada partida se juega distinta
         // (la del jefe se queda como está)
-        bool mirror = mapIndex < 9 && Random.value < 0.5f;
+        bool mirror = (campaign ? !Campaign.Current.IsBoss : mapIndex < 9) && Random.value < 0.5f;
 
         for (int i = 0; i < lines.Length; i++)
         {
@@ -255,7 +288,12 @@ public class MapGenerator : MonoBehaviour
                     case '1': Instantiate(enemy1Prefab, objectPos, Quaternion.identity, transform); break;
                     case '2': Instantiate(enemy2Prefab, objectPos, Quaternion.identity, transform); break;
                     case '3': Instantiate(enemy3Prefab, objectPos, Quaternion.identity, transform); break;
-                    case 'B': Instantiate(bossPrefab, objectPos, Quaternion.identity, transform); break;
+                    case 'B':
+                        if (campaign && Campaign.Current.boss != Campaign.BossKind.Pedro && Campaign.Current.boss != Campaign.BossKind.None)
+                            ZoneBoss.Spawn(Campaign.Current.boss, transform, objectPos);
+                        else
+                            Instantiate(bossPrefab, objectPos, Quaternion.identity, transform);
+                        break;
 
                     case 'T': Instantiate(trap1Prefab, floorPos, Quaternion.identity, transform); break;
 
@@ -313,9 +351,10 @@ public class MapGenerator : MonoBehaviour
         }
 
         Backdrop.ApplyTheme(layout.room);
+        TintTiles(layout.room);
         RoomDressing.Dress(layout, transform, coinPrefab);
         RoomClearBonus.Create(transform);
-        MusicDirector.PlayRoom(layout.room);
+        MusicDirector.PlayRoom(campaign && Campaign.Current.IsBoss ? 10 : layout.room);
 
         // Estampita del botijo: cada sala empieza con un abanico
         if (Estampitas.Has(Estampitas.Id.Botijo) && PlayerController.Instance != null)
@@ -334,7 +373,11 @@ public class MapGenerator : MonoBehaviour
     // así ninguna partida es igual. En Turista no hay; en Ibérico siempre.
     private void SpawnReinforcements(RoomLayout layout)
     {
-        if (layout.room < 3 || layout.room >= mapFiles.Length) return;
+        if (Campaign.Active)
+        {
+            if (Campaign.WorldIndex == 0 || Campaign.Current.IsBoss) return;
+        }
+        else if (layout.room < 3 || layout.room >= mapFiles.Length) return;
         int difficulty = GameSettings.Difficulty;
         if (difficulty == 0) return;
         int extra = difficulty == 2 ? 1 + (Random.value < 0.4f ? 1 : 0) : (Random.value < 0.45f ? 1 : 0);
@@ -394,6 +437,34 @@ public class MapGenerator : MonoBehaviour
             a.hopHeight = 0.1f;
             a.waddle = 4f;
             a.breathe = 0.04f;
+        }
+    }
+
+    // Suelo y muros con el color del ambiente (nieve en los Pirineos, arena en Tabernas...)
+    private void TintTiles(int theme)
+    {
+        Color tint;
+        switch (theme)
+        {
+            case 11: tint = new Color(0.86f, 0.93f, 1.05f); break;
+            case 12: tint = new Color(1.08f, 0.82f, 0.6f); break;
+            case 13: tint = new Color(0.92f, 0.9f, 0.95f); break;
+            default: return;
+        }
+        MaterialPropertyBlock mpb = new MaterialPropertyBlock();
+        foreach (Transform child in transform)
+        {
+            if (!child.gameObject.activeSelf || child.position.y > 1.6f) continue;
+            if (child.GetComponent<EnemyPatrol>() != null || child.GetComponent<Enemigo_basico>() != null || child.GetComponent<Guiri>() != null || child.GetComponent<ZoneBoss>() != null) continue;
+            if (child.GetComponent<Pedro>() != null) continue;
+            bool isTile = child.name.StartsWith("Tile") || child.name.StartsWith("Wall") || child.name.StartsWith("Door");
+            if (!isTile) continue;
+            foreach (Renderer r in child.GetComponentsInChildren<Renderer>())
+            {
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor("_Color", tint);
+                r.SetPropertyBlock(mpb);
+            }
         }
     }
 

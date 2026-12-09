@@ -207,7 +207,8 @@ public class PlayerController : MonoBehaviour
                hit.collider.GetComponent<EnemyPatrol>() == null &&
                hit.collider.GetComponent<Enemigo_basico>() == null &&
                hit.collider.GetComponent<Guiri>() == null &&
-               hit.collider.GetComponent<Pedro>() == null;
+               hit.collider.GetComponent<Pedro>() == null &&
+               hit.collider.GetComponent<ZoneBoss>() == null;
     }
 
     private void TryMove(Vector3 direction)
@@ -246,7 +247,12 @@ public class PlayerController : MonoBehaviour
             transform.rotation = targetRotation;
             if (animator != null) animator.Lunge(direction);
 
-            if (pedro != null)
+            ZoneBoss zb = enemyInTarget.GetComponent<ZoneBoss>();
+            if (zb != null)
+            {
+                zb.OnPlayerHit(direction);
+            }
+            else if (pedro != null)
             {
                 pedro.RecibirDano();
             }
@@ -314,6 +320,12 @@ public class PlayerController : MonoBehaviour
         foreach (Guiri guiri in guiris)
         {
             if (SameTile(guiri.transform.position, targetPos)) return guiri.gameObject;
+        }
+
+        ZoneBoss[] bosses = FindObjectsByType<ZoneBoss>(FindObjectsSortMode.None);
+        foreach (ZoneBoss b in bosses)
+        {
+            if (b.Targetable && SameTile(b.transform.position, targetPos)) return b.gameObject;
         }
 
         Pedro[] pedros = FindObjectsByType<Pedro>(FindObjectsSortMode.None);

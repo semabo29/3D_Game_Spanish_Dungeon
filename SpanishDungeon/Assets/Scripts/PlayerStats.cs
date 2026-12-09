@@ -8,6 +8,7 @@ public class PlayerStats : MonoBehaviour
 {
     // true cuando se ha mostrado la pantalla de victoria o de derrota
     public static bool GameEnded { get; private set; }
+    public static void MarkEnded() => GameEnded = true;
 
     [Header("Estadísticas")]
     public int maxHealth = 3;
@@ -83,6 +84,7 @@ public class PlayerStats : MonoBehaviour
         if (gameOverPanel != null) { MenuButtonFx.Decorate(gameOverPanel, false); gameOverPanel.SetActive(false); }
         if (victoryPanel != null) { MenuButtonFx.Decorate(victoryPanel, false); victoryPanel.SetActive(false); }
 
+        if (Campaign.Active) currentRoom = Campaign.Current.theme;
         GameHUD.Create().ShowRoomBanner(currentRoom);
 
         UpdateUI();
@@ -91,6 +93,11 @@ public class PlayerStats : MonoBehaviour
     public void WinGame()
     {
         if (isDead || GameEnded) return; // Si ya morimos en el último segundo, no ganamos
+        if (Campaign.Active)
+        {
+            if (LevelRunner.Instance != null) LevelRunner.Instance.Complete(this);
+            return;
+        }
         GameEnded = true;
 
         // Quitamos el control al jugador
@@ -409,7 +416,8 @@ public class PlayerStats : MonoBehaviour
         // Al ganar, currentRoom ya apunta a la "sala siguiente" a la última
         int room = victory ? Mathf.Max(1, currentRoom - 1) : currentRoom;
         int score = RunStats.CalculateScore(coins, room, victory);
-        bool newRecord = RunStats.SaveRun(score, room, victory);
+        // Los niveles sueltos de La Vuelta no cuentan para los récords de la ruta clásica
+        bool newRecord = !Campaign.Active && RunStats.SaveRun(score, room, victory);
         if (GameHUD.Instance != null) GameHUD.Instance.ShowEndStats(victory, score, coins, room, newRecord);
     }
 
@@ -420,6 +428,7 @@ public class PlayerStats : MonoBehaviour
 
     public void BotonMenuPrincipal()
     {
+        Campaign.ReturnToMap = Campaign.Active;
         SceneFader.Load("MenuPrincipal");
     }
 }

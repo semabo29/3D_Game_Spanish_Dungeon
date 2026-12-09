@@ -299,7 +299,7 @@ public class MenuDiorama : MonoBehaviour
         // Casas encaladas al fondo, mirando a la fuente
         float[] houseAngles = { 150f, 185f, 220f, 255f };
         for (int i = 0; i < houseAngles.Length; i++)
-            Ring(VoxelModels.House(i % 4, night), houseAngles[i], 5.6f, 3.1f + (i % 2) * 0.5f);
+            Ring(VoxelModels.House(i % 4, night), houseAngles[i], 6.0f, 2.2f + (i % 2) * 0.35f);
 
         // Molino manchego con aspas que giran
         GameObject mill = Ring(VoxelModels.WindmillBody(), 310f, 5.5f, 3.6f);
@@ -548,7 +548,7 @@ public class MenuDiorama : MonoBehaviour
     private void UpdateCamera(float dt)
     {
         float a = angle * Mathf.Deg2Rad;
-        const float radius = 17.5f, height = 8.2f;
+        const float radius = 19f, height = 10.5f;
         Vector3 center = new Vector3(0f, 0.6f, 0f);
         Vector3 pos = center + new Vector3(Mathf.Sin(a) * radius, height, -Mathf.Cos(a) * radius);
         cam.transform.position = pos;

@@ -15,6 +15,13 @@ public class NextRoomTrigger : MonoBehaviour
         used = true;
         RoomEvents.Clear();
 
+        // En La Vuelta a España la salida termina el nivel
+        if (Campaign.Active && LevelRunner.Instance != null)
+        {
+            LevelRunner.Instance.Complete(stats);
+            return;
+        }
+
         // Al salir de las salas 3, 6 y 9 paramos en el chiringuito de Paco
         if (Chiringuito.OpensAfterRoom(stats.currentRoom))
         {
