@@ -58,6 +58,7 @@ public class LevelRunner : MonoBehaviour
         timerText = UiKit.Text("Tiempo", pill, "0:00.0", new Vector2(-110f, -14f), 40f, Color.white, FontStyles.Bold, 220f);
         for (int i = 0; i < 3; i++) hudStars[i] = UiKit.Star("Estrella" + i, pill, new Vector2(40f + i * 44f, -14f), 38f, true);
         nextText = UiKit.Text("Objetivo", pill, "", new Vector2(220f, -14f), 20f, new Color(1f, 1f, 1f, 0.75f), FontStyles.Bold, 120f);
+        UiKit.Text("Reintentar", pill, "R: reintentar", new Vector2(0f, -62f), 16f, new Color(1f, 1f, 1f, 0.55f), FontStyles.Bold, 300f);
     }
 
     void Update()
@@ -66,6 +67,14 @@ public class LevelRunner : MonoBehaviour
         // El reloj corre mientras se puede jugar (no durante el montaje de la sala ni en pausa)
         running = !MapGenerator.InputLocked && !PlayerStats.GameEnded && Time.timeScale > 0f;
         if (running) time += Time.deltaTime;
+        // Reintento rápido para ir a por las 3 estrellas
+        if (running && Input.GetKeyDown(KeyCode.R) && !SceneFader.Busy)
+        {
+            if (GameHUD.Instance != null) GameHUD.Instance.ShowToast("¡OTRA VEZ!", new Color(1f, 0.85f, 0.3f), 1f);
+            SceneFader.Load("SampleScene");
+            finished = true;
+            return;
+        }
 
         Campaign.Level lv = Campaign.Current;
         timerText.text = Campaign.FormatTime(Mathf.Max(time, 0.01f));
