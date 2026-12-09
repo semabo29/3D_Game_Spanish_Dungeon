@@ -38,6 +38,7 @@ public class PauseManager : MonoBehaviour
             panelPausa.SetActive(false);
             ModalMenu.InjectButton(panelPausa, "OPCIONES", () => ModalMenu.OpenOptions(), "Btn_Menu");
             CreateTip();
+            MenuButtonFx.Decorate(panelPausa, false);
         }
     }
 
@@ -86,7 +87,11 @@ public class PauseManager : MonoBehaviour
     public void PausarJuego()
     {
         juegoPausado = true;
-        if (panelPausa != null) panelPausa.SetActive(true);
+        if (panelPausa != null)
+        {
+            panelPausa.SetActive(true);
+            MenuButtonFx.SelectFirst(panelPausa);
+        }
         if (tipText != null)
         {
             if (!tipOutlined)
@@ -116,17 +121,16 @@ public class PauseManager : MonoBehaviour
         AudioListener.pause = false;
     }
 
+    // El juego sigue congelado durante el telón; la escena nueva lo reanuda
     public void ReiniciarNivel()
     {
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-        SceneManager.LoadScene("SampleScene");
+        if (ModalMenu.IsOpen) return;
+        SceneFader.Load("SampleScene");
     }
 
     public void SalirAlMenu()
     {
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-        SceneManager.LoadScene("MenuPrincipal");
+        if (ModalMenu.IsOpen) return;
+        SceneFader.Load("MenuPrincipal");
     }
 }

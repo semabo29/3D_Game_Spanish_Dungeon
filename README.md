@@ -93,6 +93,11 @@
 - ⚠️ **Avisos de peligro**: marca roja en el suelo de los pinchos y los radares parpadean antes de disparar.
 - 🔊 Efectos de sonido sintetizados por código (recoger, power-ups, romper, logros, palomas, truenos…).
 
+**Menús de verdad (nuevo)**
+- 🏝️ **Menú principal vivo en 3D**: una plaza de pueblo voxel flotando en el cielo (fuente con chorro de agua, casas encaladas, molino girando, caseta de feria, guirnaldas, palomas que pasean y echan a volar, confeti) con la cámara girando a su alrededor. Cada vez es de día, al atardecer o de noche con estrellas, luciérnagas y farolas encendidas.
+- ✨ **Botones animados**: entran escalonados con rebote, el seleccionado crece, se balancea y lleva rombos dorados; ratón, teclado y mando comparten la selección. También en pausa, derrota y victoria.
+- 🎭 **Transición con telón** de franjas rojas y amarillas al cambiar de escena.
+
 **Estampitas de la abuela (nuevo)**
 - 🙏 Al salir de las salas 1, 4 y 7 la abuela te ofrece **tres estampitas y eliges una**, que dura toda la partida: San Cristóbal (el suelo tarda más en hundirse), imán de Benidorm (las monedas vienen solas), corazón de oro, rosario de nácar (combos más largos), botijo (abanico gratis en cada sala), hucha de cerdito, cartera con cadena, pijama de franela, zapatillas de estar por casa y décimo bendecido. Cada partida sale una combinación distinta.
 - 🔥 **Contador de combo** en el HUD con barra que se vacía, y **refuerzos**: desde la sala 3 puede colarse algún enemigo más (siempre en Ibérico, nunca en Turista), así ninguna partida es igual.
@@ -365,6 +370,11 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 - 🎮 **Smoother controls**: inputs pressed mid-step are buffered, holding a key keeps you moving and there's **gamepad support** (stick or d-pad, *Start* to pause).
 - ⚠️ **Danger markers**: red floor marks on spike traps, and speed cameras blink before they fire.
 - 🔊 Code-synthesised sound effects (pickups, power-ups, smashing, achievements, pigeons, thunder…).
+
+**Proper menus (new)**
+- 🏝️ **Live 3D main menu**: a voxel village square floating in the sky (fountain with a water jet, whitewashed houses, a spinning windmill, a feria booth, garlands, pigeons that stroll and take off, confetti) with the camera orbiting it. Each visit is day, sunset or night with stars, fireflies and lit lamps.
+- ✨ **Animated buttons**: staggered bouncy entrance, the selected one grows, sways and gets golden diamonds; mouse, keyboard and gamepad share the selection. Also in the pause, game over and victory screens.
+- 🎭 **Curtain transition** with red and yellow stripes between scenes.
 
 **Grandma's holy cards (new)**
 - 🙏 After rooms 1, 4 and 7 grandma offers you **three holy cards and you pick one**, which lasts the whole run: Saint Christopher (the floor takes longer to crumble), a Benidorm fridge magnet (coins come to you), golden heart, mother-of-pearl rosary (longer combos), botijo (a free fan every room), piggy bank, chained wallet, flannel pyjamas, house slippers and a blessed lottery ticket. Every run gives a different combination.

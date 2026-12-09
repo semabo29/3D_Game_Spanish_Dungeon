@@ -96,9 +96,13 @@ public class ModalMenu : MonoBehaviour
         es.AddComponent<StandaloneInputModule>();
     }
 
+    private GameObject previousSelection;
+
     public void Close()
     {
         if (current == this) current = null;
+        if (EventSystem.current != null && previousSelection != null && previousSelection.activeInHierarchy)
+            EventSystem.current.SetSelectedGameObject(previousSelection);
         ClosedFrame = Time.frameCount;
         Sfx.Play(SfxType.Blip, 0.7f, 0.8f, true);
         onClose?.Invoke();
@@ -114,6 +118,13 @@ public class ModalMenu : MonoBehaviour
 
     private void Build()
     {
+        // Lo que había seleccionado detrás no debe reaccionar a Enter mientras estamos abiertos
+        if (EventSystem.current != null)
+        {
+            previousSelection = EventSystem.current.currentSelectedGameObject;
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+
         Canvas canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 300;

@@ -41,6 +41,11 @@ public class MainMenu : MonoBehaviour
         MusicDirector.PlayMenu();
         MostrarRecords();
 
+        // Fondo vivo en 3D en lugar de la imagen fija
+        GameObject fondo = GameObject.Find("Fondo");
+        if (fondo != null) fondo.SetActive(false);
+        MenuDiorama.Create();
+
         if (panelPrincipal != null)
         {
             ModalMenu.InjectButton(panelPrincipal, "Opciones", () => { ReproducirClic(); ModalMenu.OpenOptions(); }, "Btn_Salir");
@@ -48,6 +53,7 @@ public class MainMenu : MonoBehaviour
             ModalMenu.InjectButton(panelPrincipal, "Récords", () => { ReproducirClic(); ModalMenu.OpenRecords(); }, "Btn_Salir");
             CrearTitulo();
             CrearSplash();
+            ColocarBotones();
 
             // En el navegador no se puede cerrar el juego: fuera el botón de salir
             if (Application.platform == RuntimePlatform.WebGLPlayer)
@@ -55,7 +61,50 @@ public class MainMenu : MonoBehaviour
                 Transform salir = FindDeep(panelPrincipal.transform, "Btn_Salir");
                 if (salir != null) salir.gameObject.SetActive(false);
             }
+            MenuButtonFx.Decorate(panelPrincipal, true);
         }
+        if (panelCreditos != null)
+        {
+            // Sin la imagen de fondo, los créditos necesitan su propio panel oscuro
+            if (panelCreditos.GetComponent<UnityEngine.UI.Image>() == null)
+            {
+                UnityEngine.UI.Image img = panelCreditos.AddComponent<UnityEngine.UI.Image>();
+                img.color = new Color(0.06f, 0.04f, 0.08f, 0.82f);
+            }
+            MenuButtonFx.Decorate(panelCreditos, false);
+        }
+    }
+
+    // Columna de botones a la izquierda (la plaza queda a la derecha), con un panel detrás
+    private void ColocarBotones()
+    {
+        UnityEngine.UI.Button[] buttons = panelPrincipal.GetComponentsInChildren<UnityEngine.UI.Button>(true);
+        if (buttons.Length == 0) return;
+        float top = float.MinValue, bottom = float.MaxValue, width = 0f;
+        foreach (UnityEngine.UI.Button b in buttons)
+        {
+            RectTransform r = (RectTransform)b.transform;
+            r.anchoredPosition += new Vector2(-560f, 150f);
+            r.sizeDelta = new Vector2(Mathf.Max(r.sizeDelta.x, 360f), Mathf.Max(r.sizeDelta.y, 64f));
+            if (!b.gameObject.activeSelf) continue;
+            top = Mathf.Max(top, r.anchoredPosition.y + r.sizeDelta.y * 0.5f);
+            bottom = Mathf.Min(bottom, r.anchoredPosition.y - r.sizeDelta.y * 0.5f);
+            width = Mathf.Max(width, r.sizeDelta.x);
+        }
+
+        GameObject back = new GameObject("FondoBotones", typeof(RectTransform));
+        back.transform.SetParent(panelPrincipal.transform, false);
+        back.transform.SetSiblingIndex(0);
+        RectTransform br = (RectTransform)back.transform;
+        br.anchorMin = br.anchorMax = new Vector2(0.5f, 0.5f);
+        br.sizeDelta = new Vector2(width + 120f, top - bottom + 90f);
+        br.anchoredPosition = new Vector2(-560f, (top + bottom) * 0.5f);
+        UnityEngine.UI.Image bi = back.AddComponent<UnityEngine.UI.Image>();
+        bi.color = new Color(0.05f, 0.03f, 0.08f, 0.55f);
+        bi.raycastTarget = false;
+        UnityEngine.UI.Outline o = back.AddComponent<UnityEngine.UI.Outline>();
+        o.effectColor = new Color(1f, 0.77f, 0.05f, 0.6f);
+        o.effectDistance = new Vector2(3f, -3f);
     }
 
     private static Transform FindDeep(Transform t, string name)
@@ -195,8 +244,9 @@ public class MainMenu : MonoBehaviour
     public void EmpezarJuego()
     {
         if (ModalMenu.IsOpen) return;
+        if (SceneFader.Busy) return;
         ReproducirClic();
-        SceneManager.LoadScene("SampleScene");
+        SceneFader.Load("SampleScene");
     }
 
     public void AbrirCreditos()
@@ -205,6 +255,7 @@ public class MainMenu : MonoBehaviour
         ReproducirClic();
         panelPrincipal.SetActive(false);
         panelCreditos.SetActive(true);
+        MenuButtonFx.SelectFirst(panelCreditos);
     }
 
     public void CerrarCreditos()
@@ -212,6 +263,7 @@ public class MainMenu : MonoBehaviour
         ReproducirClic();
         panelCreditos.SetActive(false);
         panelPrincipal.SetActive(true);
+        MenuButtonFx.SelectFirst(panelPrincipal);
     }
 
     public void SalirDelJuego()

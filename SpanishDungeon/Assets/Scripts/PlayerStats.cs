@@ -80,8 +80,8 @@ public class PlayerStats : MonoBehaviour
             }
         }
 
-        if (gameOverPanel != null) gameOverPanel.SetActive(false);
-        if (victoryPanel != null) victoryPanel.SetActive(false);
+        if (gameOverPanel != null) { MenuButtonFx.Decorate(gameOverPanel, false); gameOverPanel.SetActive(false); }
+        if (victoryPanel != null) { MenuButtonFx.Decorate(victoryPanel, false); victoryPanel.SetActive(false); }
 
         GameHUD.Create().ShowRoomBanner(currentRoom);
 
@@ -103,7 +103,11 @@ public class PlayerStats : MonoBehaviour
         MusicDirector.PlayVictory();
         FinishRun(true);
 
-        if (victoryPanel != null) victoryPanel.SetActive(true);
+        if (victoryPanel != null)
+        {
+            victoryPanel.SetActive(true);
+            MenuButtonFx.SelectFirst(victoryPanel);
+        }
 
         // Congelamos el tiempo
         Time.timeScale = 0f;
@@ -388,7 +392,11 @@ public class PlayerStats : MonoBehaviour
 
         FinishRun(false);
 
-        if (gameOverPanel != null) gameOverPanel.SetActive(true);
+        if (gameOverPanel != null)
+        {
+            gameOverPanel.SetActive(true);
+            MenuButtonFx.SelectFirst(gameOverPanel);
+        }
 
         Time.timeScale = 0f;
     }
@@ -404,15 +412,11 @@ public class PlayerStats : MonoBehaviour
 
     public void BotonReiniciar()
     {
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-        SceneManager.LoadScene("SampleScene");
+        SceneFader.Load("SampleScene");
     }
 
     public void BotonMenuPrincipal()
     {
-        Time.timeScale = 1f;
-        AudioListener.pause = false;
-        SceneManager.LoadScene("MenuPrincipal");
+        SceneFader.Load("MenuPrincipal");
     }
 }
