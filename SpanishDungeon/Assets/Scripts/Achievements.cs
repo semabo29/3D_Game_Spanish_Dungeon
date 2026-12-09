@@ -38,6 +38,7 @@ public static class Achievements
         new Def("modelito",  "Fashion victim",                "Ponle un sombrero a Torrento."),
         new Def("iberico",   "Ibérico de bellota",            "Completa la mazmorra en dificultad Ibérico."),
         new Def("album",     "El álbum de la abuela",         "Consigue las 10 estampitas distintas (entre todas tus partidas)."),
+        new Def("futbol",    "Futbolista de barrio",          "Patea 25 latas en total."),
         new Def("todo",      "Spanish Dungeon al completo",   "Desbloquea todos los demás logros."),
     };
 
@@ -106,6 +107,7 @@ public static class Achievements
     public static void OnMulta() { RunStats.Multas++; if (RunStats.Multas >= 3) Unlock("multazo"); }
     public static void OnSmash() { if (AddCounter("rotos") >= 15) Unlock("vandalo"); }
     public static void OnSiesta() => Unlock("siesta");
+    public static void OnKick() { if (AddCounter("latas") >= 25) Unlock("futbol"); }
     public static void OnBocadillo() { if (AddCounter("bocadillos") >= 3) Unlock("bocata"); }
     public static void OnPigeon() { if (AddCounter("palomas") >= 20) Unlock("palomas"); }
     public static void OnJamon() => Unlock("pata");

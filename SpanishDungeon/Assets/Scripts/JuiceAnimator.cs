@@ -32,6 +32,22 @@ public class JuiceAnimator : MonoBehaviour
     private Vector3 lunge;
     private float idleTime;
     private float seed;
+    private Vector3 lean;          // inclinación hacia donde se mueve (local)
+    private float glance;          // giro de cabeza en reposo
+    private float glanceTarget;
+    private float glanceTimer = 2f;
+    private float flash;           // destello de golpe
+    private Color flashColor = Color.red;
+    private Renderer[] renderers;
+    private MaterialPropertyBlock block;
+
+    // Tinte breve al recibir un golpe
+    public void Flash(Color c, float amount = 1f)
+    {
+        flashColor = c;
+        flash = amount;
+        Punch(0.9f);
+    }
 
     void Start()
     {
@@ -42,6 +58,9 @@ public class JuiceAnimator : MonoBehaviour
         }
         lastPos = transform.position;
         seed = Random.value * 10f;
+        renderers = GetComponentsInChildren<Renderer>();
+        block = new MaterialPropertyBlock();
+        Kickable.Register(transform);
     }
 
     // Golpe de aplastamiento (positivo) o estiramiento (negativo)
@@ -72,6 +91,10 @@ public class JuiceAnimator : MonoBehaviour
         float hop = 0f;
         float tilt = 0f;
 
+        if (moving && !wasMoving) Punch(-0.45f);   // se estira al arrancar
+        Vector3 localDir = moving ? transform.InverseTransformDirection(delta.normalized) : Vector3.zero;
+        lean = Vector3.Lerp(lean, localDir, 1f - Mathf.Exp(-10f * dt));
+
         if (moving)
         {
             hopPhase += delta.magnitude / gridSize * Mathf.PI;
@@ -88,7 +111,16 @@ public class JuiceAnimator : MonoBehaviour
             }
             hopPhase = 0f;
             idleTime += dt;
+            // En reposo mira a un lado y a otro de vez en cuando
+            glanceTimer -= dt;
+            if (glanceTimer <= 0f && !GameSettings.ReduceMotion)
+            {
+                glanceTarget = glanceTarget != 0f ? 0f : Random.Range(-28f, 28f);
+                glanceTimer = glanceTarget != 0f ? Random.Range(0.6f, 1.2f) : Random.Range(2.5f, 5f);
+            }
         }
+        if (moving) glanceTarget = 0f;
+        glance = Mathf.Lerp(glance, glanceTarget, 1f - Mathf.Exp(-8f * dt));
         wasMoving = moving;
 
         // Muelle amortiguado para el squash
@@ -110,9 +142,28 @@ public class JuiceAnimator : MonoBehaviour
             if (v.t == null) continue;
             v.t.localPosition = v.pos + Vector3.up * hop + lungeLocal;
             v.t.localScale = Vector3.Scale(v.scale, scaleK);
-            v.t.localRotation = v.rot * Quaternion.Euler(0f, 0f, tilt);
+            // Se inclina hacia delante al correr y de lado al girar
+            Quaternion leanRot = Quaternion.Euler(lean.z * 9f, glance, -lean.x * 9f + tilt);
+            v.t.localRotation = leanRot * v.rot;
+        }
+
+        // Destello al recibir un golpe
+        if (flash > 0f || flashWasOn)
+        {
+            flash = Mathf.MoveTowards(flash, 0f, dt * 4f);
+            Color c = Color.Lerp(Color.white, flashColor, flash);
+            foreach (Renderer r in renderers)
+            {
+                if (r == null) continue;
+                r.GetPropertyBlock(block);
+                block.SetColor("_Color", c);
+                r.SetPropertyBlock(block);
+            }
+            flashWasOn = flash > 0f;
         }
     }
+
+    private bool flashWasOn;
 
     void OnDisable()
     {

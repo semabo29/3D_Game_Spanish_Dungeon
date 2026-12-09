@@ -182,9 +182,26 @@ public class MapGenerator : MonoBehaviour
         Layout = layout;
         DoorController.AnyOpen = false;
 
+        // Salas en espejo al azar: la misma sala, pero cada partida se juega distinta
+        // (la del jefe se queda como está)
+        bool mirror = mapIndex < 9 && Random.value < 0.5f;
+
         for (int i = 0; i < lines.Length; i++)
         {
             string line = lines[i].Trim();
+            if (mirror)
+            {
+                char[] cs = line.ToCharArray();
+                System.Array.Reverse(cs);
+                for (int c = 0; c < cs.Length; c++)
+                {
+                    // Las trampas que disparan a lo ancho cambian de sentido
+                    char u = char.ToUpperInvariant(cs[c]);
+                    if (u == 'J') cs[c] = 'K';
+                    else if (u == 'K') cs[c] = 'J';
+                }
+                line = new string(cs);
+            }
             int x = (lines.Length - 1) - i;
 
             for (int zIndex = 0; zIndex < line.Length; zIndex++)
@@ -364,6 +381,12 @@ public class MapGenerator : MonoBehaviour
             JuiceAnimator a = go.AddComponent<JuiceAnimator>();
             a.hopHeight = 0.18f;
             a.waddle = 10f;
+            // El guiri con su sombrero de paja; el carterista, con boina para disimular
+            if (go.GetComponent<HatWearer>() == null)
+            {
+                bool guiri = go.GetComponent<Guiri>() != null;
+                if (guiri || Random.value < 0.6f) go.AddComponent<HatWearer>().fixedHat = guiri ? 4 : 1;
+            }
         }
         else if (go.GetComponent<Pedro>() != null)
         {

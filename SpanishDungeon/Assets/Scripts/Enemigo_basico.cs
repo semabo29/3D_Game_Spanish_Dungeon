@@ -142,7 +142,7 @@ public class Enemigo_basico : MonoBehaviour
                         AudioSource.PlayClipAtPoint(attackSound, Camera.main.transform.position, 0.7f);
                     }
                 }
-                GameFeel.VoxelBurst(transform.position, new Color(0.15f, 0.18f, 0.4f), 10, 3f);
+                Shatter.Explode(gameObject, transform.position - player.transform.position, 30, 4f);
                 Destroy(gameObject);
             }
         }

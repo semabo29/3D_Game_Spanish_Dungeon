@@ -84,7 +84,7 @@
 
 **Humor (nuevo)**
 - Frases de cada sala ("Esos no son gigantes, son molinos", "Radar a 300 metros. Sonría"…), gritos específicos para cada enemigo, **causa de la muerte** en la pantalla de Game Over ("pinchado como una aceituna", "víctima de un decreto ley"…), consejos de la abuela en el menú de pausa y frases en el menú principal.
-- 🏅 **Logros** con nombre propio (26 en total) ("Más rico que un emérito", "Gravedad 1 - Torrento 0", "Espantapalomas"…), con aviso en pantalla y menú de logros.
+- 🏅 **Logros** con nombre propio (27 en total) ("Más rico que un emérito", "Gravedad 1 - Torrento 0", "Espantapalomas"…), con aviso en pantalla y menú de logros.
 
 **Interfaz, accesibilidad y control (nuevo)**
 - ❤️ HUD nuevo: corazones y monedas en *pixel art*, barra de la lotería, progreso de salas, power-ups activos, latido y viñeta roja cuando te queda un corazón, fundido entre salas y tutorial en las primeras partidas.
@@ -92,6 +92,14 @@
 - 🎮 **Control más fluido**: se recuerda la tecla pulsada a mitad de paso, se puede mantener la tecla para avanzar y hay **soporte de mando** (stick o cruceta, *Start* para pausar).
 - ⚠️ **Avisos de peligro**: marca roja en el suelo de los pinchos y los radares parpadean antes de disparar.
 - 🔊 Efectos de sonido sintetizados por código (recoger, power-ups, romper, logros, palomas, truenos…).
+
+**Física y animación (nuevo)**
+- 💥 **Los personajes se rompen de verdad**: al morir, cada enemigo (y Torrento, y Pedro) estalla en trozos de su propio modelo, con los colores de su textura, que rebotan, ruedan, se amontonan y caen al vacío.
+- 🥫 **Trastos con física** en cada sala (latas, botellas, balones de playa, sandías, abanicos): los pateas al pasar, rebotan en las paredes y caen si el suelo se hunde. Logro nuevo: "Futbolista de barrio".
+- 🧢 **Enemigos con sombrero**: el guiri con su sombrero de paja y el carterista con boina; al morir, el sombrero sale volando.
+- 🏃 **Animación más viva**: se estiran al arrancar, se inclinan al correr, miran a los lados en reposo y Torrento se pone rojo al recibir un golpe.
+- 🪞 **Salas en espejo**: cada partida, las salas pueden salir al revés, para que no se jueguen siempre igual.
+- 🌅 **Iluminación más realista**: luz ambiente de cielo y suelo y sombras suaves.
 
 **Menús de verdad (nuevo)**
 - 🏝️ **Menú principal vivo en 3D**: una plaza de pueblo voxel flotando en el cielo (fuente con chorro de agua, casas encaladas, molino girando, caseta de feria, guirnaldas, palomas que pasean y echan a volar, confeti) con la cámara girando a su alrededor. Cada vez es de día, al atardecer o de noche con estrellas, luciérnagas y farolas encendidas.
@@ -362,7 +370,7 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 
 **Humour (new)**
 - Per-room taglines, enemy-specific kill shouts, a **cause of death** on the Game Over screen, grandma's tips on the pause menu and splash lines on the main menu.
-- 🏅 **Achievements** with tongue-in-cheek names (26 in total), with on-screen pop-ups and an achievements menu.
+- 🏅 **Achievements** with tongue-in-cheek names (27 in total), with on-screen pop-ups and an achievements menu.
 
 **UI, accessibility and controls (new)**
 - ❤️ New HUD: pixel-art hearts and coins, lottery bar, room progress, active power-ups, heartbeat and red vignette on your last heart, fade between rooms and a tutorial for the first runs.
@@ -370,6 +378,14 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 - 🎮 **Smoother controls**: inputs pressed mid-step are buffered, holding a key keeps you moving and there's **gamepad support** (stick or d-pad, *Start* to pause).
 - ⚠️ **Danger markers**: red floor marks on spike traps, and speed cameras blink before they fire.
 - 🔊 Code-synthesised sound effects (pickups, power-ups, smashing, achievements, pigeons, thunder…).
+
+**Physics and animation (new)**
+- 💥 **Characters really break apart**: on death every enemy (and Torrento, and Pedro) bursts into pieces of its own model, coloured from its texture, which bounce, roll, pile up and fall into the void.
+- 🥫 **Physics junk** in every room (cans, bottles, beach balls, watermelons, fans): kick them as you walk by, they bounce off walls and fall when the floor gives way. New achievement: "Futbolista de barrio".
+- 🧢 **Enemies wear hats**: the guiri a straw hat and the pickpocket a beret; on death the hat flies off.
+- 🏃 **Livelier animation**: characters stretch on takeoff, lean into runs, glance around when idle, and Torrento flashes red when hit.
+- 🪞 **Mirrored rooms**: each run, rooms may be flipped so they don't always play the same.
+- 🌅 **More realistic lighting**: sky/ground ambient light and soft shadows.
 
 **Proper menus (new)**
 - 🏝️ **Live 3D main menu**: a voxel village square floating in the sky (fountain with a water jet, whitewashed houses, a spinning windmill, a feria booth, garlands, pigeons that stroll and take off, confetti) with the camera orbiting it. Each visit is day, sunset or night with stars, fireflies and lit lamps.

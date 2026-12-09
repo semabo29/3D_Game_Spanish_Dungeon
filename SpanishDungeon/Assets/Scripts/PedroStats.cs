@@ -108,8 +108,7 @@ public class PedroStats : MonoBehaviour
         Debug.Log("¡Pedro ha sido derrotado!");
 
         Vector3 pos = transform.position;
-        GameFeel.VoxelBurst(pos, new Color(0.12f, 0.14f, 0.25f), 30, 6f);  // traje
-        GameFeel.VoxelBurst(pos, new Color(0.8f, 0.1f, 0.15f), 12, 5f);    // corbata
+        Shatter.Explode(gameObject, Vector3.zero, 90, 9f);                 // Pedro en pedazos
         GameFeel.VoxelBurst(pos, new Color(1f, 0.82f, 0.15f), 16, 5f);     // monedas
         GameFeel.Shake(0.45f, 0.6f);
         GameFeel.Hitstop(0.25f);
@@ -128,7 +127,6 @@ public class PedroStats : MonoBehaviour
         }
 
         Achievements.OnBossDefeated();
-        GameFeel.Ragdoll(gameObject, Vector3.up, 9f);
         Destroy(gameObject);
     }
 }

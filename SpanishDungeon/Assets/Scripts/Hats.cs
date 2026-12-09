@@ -214,23 +214,43 @@ public class HatWearer : MonoBehaviour
     private float anchorBaseScaleY;
     private Quaternion hatBaseRot;
 
+    // >= 0: sombrero fijo (para enemigos), sin mirar las opciones
+    public int fixedHat = -1;
+    private bool popOnDestroy;
+
+    // El personaje ha muerto: al destruirse, el sombrero sale volando
+    public void Pop() => popOnDestroy = true;
+
     void Start()
     {
-        GameSettings.Changed += Rebuild;
+        if (fixedHat < 0) GameSettings.Changed += Rebuild;
         Rebuild();
     }
 
     void OnDestroy()
     {
-        GameSettings.Changed -= Rebuild;
-        if (hat != null) Destroy(hat);
+        if (fixedHat < 0) GameSettings.Changed -= Rebuild;
+        if (hat == null) return;
+        // Si el personaje muere en plena partida, el sombrero sale volando con física
+        if (popOnDestroy && gameObject.scene.isLoaded && hat.activeInHierarchy)
+        {
+            hat.layer = 2;
+            BoxCollider c = hat.AddComponent<BoxCollider>();
+            Rigidbody rb = hat.AddComponent<Rigidbody>();
+            rb.mass = 0.1f;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.velocity = new Vector3(UnityEngine.Random.Range(-1.5f, 1.5f), UnityEngine.Random.Range(4f, 6f), UnityEngine.Random.Range(-1.5f, 1.5f));
+            rb.angularVelocity = UnityEngine.Random.insideUnitSphere * 9f;
+            hat.AddComponent<ShrinkAndDie>().lifetime = 3.5f;
+        }
+        else Destroy(hat);
     }
 
     private void Rebuild()
     {
         if (hat != null) Destroy(hat);
         hat = null;
-        Mesh mesh = Hats.Mesh(GameSettings.Hat);
+        Mesh mesh = Hats.Mesh(fixedHat >= 0 ? fixedHat : GameSettings.Hat);
         if (mesh == null) return;
 
         // Elegimos el modelo visual más grande como ancla y buscamos lo alto de la cabeza

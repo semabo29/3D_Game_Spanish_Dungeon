@@ -340,8 +340,8 @@ public class PlayerController : MonoBehaviour
 
         Achievements.OnKill(enemy);
 
-        // El enemigo sale volando entero y además suelta vóxeles
-        GameFeel.Ragdoll(enemy, direction, 6.5f);
+        // El enemigo estalla en trozos de su propio modelo, con física de verdad
+        Shatter.Explode(enemy, direction, 38, 6f);
         Destroy(enemy);
 
         RunStats.Kills++;
@@ -353,7 +353,7 @@ public class PlayerController : MonoBehaviour
         Achievements.OnCombo(comboCount);
         if (GameHUD.Instance != null) GameHUD.Instance.SetCombo(comboCount, comboWindow * Estampitas.ComboWindowMultiplier);
 
-        GameFeel.VoxelBurst(pos, color, 12, 4.5f);
+        GameFeel.VoxelBurst(pos, color, 5, 4.5f);
         GameFeel.Shake(0.12f, 0.15f);
         GameFeel.Hitstop(0.05f);
 

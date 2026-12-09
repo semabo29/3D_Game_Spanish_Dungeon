@@ -144,7 +144,7 @@ public class Guiri : MonoBehaviour
                 {
                     stats.TakeDamage("arrollado por un guiri con flotador");
                 }
-                GameFeel.VoxelBurst(transform.position, new Color(1f, 0.55f, 0.7f), 10, 3f);
+                Shatter.Explode(gameObject, transform.position - player.transform.position, 30, 4f);
                 Destroy(gameObject); 
             }
         }

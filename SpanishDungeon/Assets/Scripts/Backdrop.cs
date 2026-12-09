@@ -185,14 +185,24 @@ public class Backdrop : MonoBehaviour
 
     private void ApplyLighting()
     {
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        // Luz ambiente en tres tonos (cielo, horizonte, suelo): las caras de arriba cogen el color
+        // del cielo y las de abajo quedan más oscuras, como una oclusión suave. Más volumen y realismo.
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = Color.Lerp(theme.ambient, theme.skyTop, 0.3f) * 1.12f;
+        RenderSettings.ambientEquatorColor = theme.ambient;
+        RenderSettings.ambientGroundColor = Color.Lerp(theme.ambient, theme.groundBottom, 0.35f) * 0.6f;
         RenderSettings.ambientLight = theme.ambient;
+        DynamicGI.UpdateEnvironment();
 
         if (mainLight != null)
         {
             mainLight.color = theme.light;
             mainLight.intensity = theme.lightIntensity;
             mainLightBase = theme.lightIntensity;
+            mainLight.shadows = LightShadows.Soft;
+            mainLight.shadowStrength = theme.night ? 0.55f : 0.8f;
+            mainLight.shadowBias = 0.03f;
+            mainLight.shadowNormalBias = 0.25f;
         }
 
         backLight.color = Color.Lerp(theme.light, Color.white, 0.3f);

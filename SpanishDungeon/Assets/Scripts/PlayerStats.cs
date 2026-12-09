@@ -138,6 +138,8 @@ public class PlayerStats : MonoBehaviour
 
         GameFeel.Shake(0.25f, 0.25f);
         GameFeel.FloatingText(transform.position, "-1", new Color(1f, 0.25f, 0.25f), 5f);
+        JuiceAnimator ja = GetComponent<JuiceAnimator>();
+        if (ja != null) ja.Flash(new Color(1f, 0.2f, 0.2f));
         if (GameHUD.Instance != null) GameHUD.Instance.FlashDamage();
 
         if (currentHealth <= 0 && powerUps != null && powerUps.ConsumeInsurance())
@@ -368,9 +370,10 @@ public class PlayerStats : MonoBehaviour
         {
             // Torrento estalla en vóxeles
             if (invincibilityRoutine != null) StopCoroutine(invincibilityRoutine);
+            SetRenderersVisible(true);
+            Shatter.Explode(gameObject, Vector3.zero, 70, 7f);
             SetRenderersVisible(false);
-            GameFeel.VoxelBurst(transform.position, new Color(0.35f, 0.3f, 0.2f), 24, 5f);
-            GameFeel.VoxelBurst(transform.position, new Color(0.7f, 0.6f, 0.25f), 10, 4f);
+            GameFeel.VoxelBurst(transform.position, new Color(0.7f, 0.6f, 0.25f), 8, 4f);
             GameFeel.Shake(0.35f, 0.4f);
         }
 

@@ -104,7 +104,7 @@ public class EnemyPatrol : MonoBehaviour
             {
                 player.GetComponent<PlayerStats>().TakeDamage("corneado en el encierro");
                 GameFeel.FloatingText(transform.position + Vector3.left * 0.6f, "¡Cornada!", new Color(1f, 0.5f, 0.3f), 4f);
-                GameFeel.VoxelBurst(transform.position, new Color(0.45f, 0.25f, 0.12f), 10, 3f);
+                Shatter.Explode(gameObject, transform.position - player.transform.position, 30, 4f);
 
                 Destroy(gameObject);
             }

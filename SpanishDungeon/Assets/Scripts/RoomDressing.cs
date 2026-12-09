@@ -56,6 +56,15 @@ public static class RoomDressing
             Breakable.Create(parent, p.Value, Random.Range(0, 3), coinPrefab);
         }
 
+        // Trastos con física que se pueden patear
+        int junk = layout.room == 10 ? 0 : Random.Range(2, 5);
+        for (int i = 0; i < junk; i++)
+        {
+            Vector3? p = Take();
+            if (p == null) break;
+            Kickable.Create(parent, p.Value + Vector3.up * 0.3f, Kickable.RandomKindFor(layout.room));
+        }
+
         // Power-up
         PowerUpType? type = ChoosePowerUp(layout.room);
         if (type.HasValue)
