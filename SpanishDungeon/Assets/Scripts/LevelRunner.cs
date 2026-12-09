@@ -45,8 +45,8 @@ public class LevelRunner : MonoBehaviour
         UiKit.MakeCanvas("LevelHud", 40, out root);
         Campaign.Level lv = Campaign.Current;
         RectTransform pill = UiKit.Rect("Crono", root, Vector2.zero, new Vector2(560f, 96f));
-        pill.anchorMin = pill.anchorMax = new Vector2(0.5f, 0f);
-        pill.anchoredPosition = new Vector2(0f, 70f);
+        pill.anchorMin = pill.anchorMax = new Vector2(0.5f, 1f);
+        pill.anchoredPosition = new Vector2(0f, -66f);
         Image bg = pill.gameObject.AddComponent<Image>();
         bg.color = new Color(0.05f, 0.03f, 0.08f, 0.6f);
         bg.raycastTarget = false;

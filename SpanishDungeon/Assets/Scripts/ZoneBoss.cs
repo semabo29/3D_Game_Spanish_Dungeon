@@ -411,7 +411,15 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
                 while ((transform.position - end).sqrMagnitude > 0.0001f && !dead)
                 {
                     transform.position = Vector3.MoveTowards(transform.position, end, 11f * Time.deltaTime);
-                    if (!hit && Key(PlayerPos()) == Key(transform.position)) { hit = true; HurtPlayer("empitonado por el Morlaco"); }
+                    if (!hit && Key(PlayerPos()) == Key(transform.position))
+                    {
+                        hit = true;
+                        HurtPlayer("empitonado por el Morlaco");
+                        // Se frena en la casilla anterior: no se queda encima de Torrento
+                        Vector3 back = Cell(Key(PlayerPos() - dir));
+                        while ((transform.position - back).sqrMagnitude > 0.0001f) { transform.position = Vector3.MoveTowards(transform.position, back, 8f * Time.deltaTime); yield return null; }
+                        break;
+                    }
                     if (Random.value < 0.3f) GameFeel.Dust(transform.position - Vector3.up * 0.45f, new Color(0.75f, 0.65f, 0.5f), 1);
                     yield return null;
                 }
@@ -490,6 +498,13 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
                 HurtPlayer("picoteado por la Gaviota Reina");
                 PlayerController pc = PlayerController.Instance;
                 if (pc != null) pc.GetComponent<PlayerStats>().StealCoin();
+            }
+            // Si ha caído encima de Torrento, se aparta de un saltito a una casilla libre
+            if (Key(PlayerPos()) == Key(transform.position))
+            {
+                Vector3[] dirs = { Vector3.forward, Vector3.back, Vector3.left, Vector3.right };
+                foreach (Vector3 dd in dirs)
+                    if (Walkable(transform.position + dd)) { yield return MoveTo(Cell(Key(transform.position + dd)), 6f); break; }
             }
 
             // En el suelo, aturdida

@@ -463,9 +463,50 @@ public class MapGenerator : MonoBehaviour
             {
                 r.GetPropertyBlock(mpb);
                 mpb.SetColor("_Color", tint);
+                Texture2D re = Retexture(r.sharedMaterial, theme);
+                if (re != null) mpb.SetTexture("_MainTex", re);
                 r.SetPropertyBlock(mpb);
             }
         }
+    }
+
+    // La hierba verde de baldosas y muros no pega en la nieve, el desierto ni Madrid:
+    // se repinta (una vez por textura y ambiente) con nieve, arena o adoquín
+    private static readonly System.Collections.Generic.Dictionary<string, Texture2D> retextured = new System.Collections.Generic.Dictionary<string, Texture2D>();
+
+    private static Texture2D Retexture(Material mat, int theme)
+    {
+        if (mat == null || !mat.HasProperty("_MainTex")) return null;
+        Texture2D src = mat.mainTexture as Texture2D;
+        if (src == null || !src.isReadable) return null;
+        string key = src.GetInstanceID() + "_" + theme;
+        if (retextured.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
+
+        Color a, b;
+        switch (theme)
+        {
+            case 11: a = new Color(0.93f, 0.96f, 1f); b = new Color(0.78f, 0.86f, 0.95f); break;   // nieve
+            case 12: a = new Color(0.93f, 0.76f, 0.48f); b = new Color(0.8f, 0.6f, 0.36f); break;  // arena
+            default: a = new Color(0.62f, 0.6f, 0.58f); b = new Color(0.48f, 0.47f, 0.46f); break; // adoquín
+        }
+        Color[] px = src.GetPixels();
+        for (int i = 0; i < px.Length; i++)
+        {
+            Color c = px[i];
+            if (c.g > c.r * 1.12f && c.g > c.b * 1.08f && c.g > 0.12f)
+            {
+                float lum = Mathf.Clamp01((c.r + c.g + c.b) / 3f * 2.2f);
+                px[i] = Color.Lerp(b, a, lum);
+                px[i].a = c.a;
+            }
+        }
+        Texture2D t = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
+        t.filterMode = src.filterMode;
+        t.wrapMode = src.wrapMode;
+        t.SetPixels(px);
+        t.Apply(false, true);
+        retextured[key] = t;
+        return t;
     }
 
     // Flechas verdes sobre la salida cuando la puerta se abre

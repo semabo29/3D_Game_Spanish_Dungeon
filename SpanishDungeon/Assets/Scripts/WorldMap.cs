@@ -94,6 +94,11 @@ public class WorldMap : MonoBehaviour
         for (int w = 0; w < Campaign.Worlds.Length; w++)
             for (int l = 0; l < Campaign.Worlds[w].levels.Length; l++)
                 if (Campaign.IsUnlocked(w, l)) { world = w; level = l; }
+        // ...o mejor, en el primero desbloqueado que aún no esté superado
+        bool found = false;
+        for (int w = 0; w < Campaign.Worlds.Length && !found; w++)
+            for (int l = 0; l < Campaign.Worlds[w].levels.Length && !found; l++)
+                if (Campaign.IsUnlocked(w, l) && !Campaign.Completed(w, l)) { world = w; level = l; found = true; }
         if (Campaign.Active) { world = Campaign.WorldIndex; level = Campaign.LevelIndex; }
         Build();
         Refresh(true);
@@ -194,7 +199,10 @@ public class WorldMap : MonoBehaviour
         cardOutline.effectDistance = new Vector2(5f, -5f);
         cardBand = UiKit.Panel("Banda", card, new Vector2(0f, 320f), new Vector2(860f, 120f), Color.white);
 
-        worldName = UiKit.Text("Nombre", card, "", new Vector2(0f, 335f), 54f, Color.white, FontStyles.Bold, 840f);
+        worldName = UiKit.Text("Nombre", card, "", new Vector2(0f, 335f), 54f, Color.white, FontStyles.Bold, 640f);
+        worldName.enableAutoSizing = true;
+        worldName.fontSizeMin = 28f;
+        worldName.fontSizeMax = 54f;
         worldRegion = UiKit.Text("Region", card, "", new Vector2(0f, 285f), 24f, new Color(1f, 1f, 1f, 0.85f), FontStyles.Italic, 840f);
         worldBlurb = UiKit.Text("Blurb", card, "", new Vector2(0f, 220f), 24f, new Color(1f, 1f, 1f, 0.8f), FontStyles.Normal, 800f);
         worldStars = UiKit.Text("Estrellas", card, "", new Vector2(0f, 180f), 26f, new Color(1f, 0.85f, 0.2f), FontStyles.Bold, 800f);

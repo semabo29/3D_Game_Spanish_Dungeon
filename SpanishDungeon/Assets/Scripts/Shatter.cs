@@ -99,6 +99,8 @@ public static class Shatter
         int key = mesh.GetInstanceID() * 31 + (mat != null ? mat.GetInstanceID() : 0);
         if (cache.TryGetValue(key, out Sample[] cached)) return cached;
 
+        // Mallas sin lectura (Read/Write desactivado): sin muestras, se usan colores planos
+        if (!mesh.isReadable) { cache[key] = null; return null; }
         Sample[] result = null;
         try
         {
