@@ -80,8 +80,8 @@ public static class Shatter
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             // Onda expansiva desde el centro + empujón en la dirección del golpe
-            rb.AddExplosionForce(force * 0.12f, center - dir * 0.3f, 2f, 0.35f, ForceMode.Impulse);
-            rb.AddForce(dir * force * Random.Range(0.006f, 0.02f) + Random.insideUnitSphere * 0.01f, ForceMode.Impulse);
+            rb.AddExplosionForce(force * 0.05f, center - dir * 0.3f, 2f, 0.5f, ForceMode.Impulse);
+            rb.AddForce(dir * force * Random.Range(0.004f, 0.012f) + Random.insideUnitSphere * 0.006f, ForceMode.Impulse);
             rb.angularVelocity = Random.insideUnitSphere * 12f;
 
             ShrinkAndDie d = cube.AddComponent<ShrinkAndDie>();

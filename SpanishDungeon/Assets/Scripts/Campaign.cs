@@ -39,11 +39,11 @@ public static class Campaign
             blurb = "Encierros, farolillos y pañuelos rojos. Calentamiento castizo.",
             levels = new[]
             {
-                L("San Fermín", "Corre, que vienen los toros", "Sala1", 1, 22, 40, false),
-                L("Calle Estafeta", "Ochocientos metros de adrenalina", "Niveles/Estafeta", 1, 30, 52),
-                L("La Plaza de Toros", "Ni capote ni muleta: tú y tus puños", "Sala2", 2, 28, 48),
-                L("La Feria de Abril", "Rebujito, farolillos y sevillanas", "Sala8", 8, 38, 64),
-                B("El Morlaco", "Seiscientos kilos de mala leche", "Niveles/JefeMorlaco", 2, BossKind.Morlaco, 40, 70),
+                L("San Fermín", "Corre, que vienen los toros", "Sala1", 1, 11, 19, false),
+                L("Calle Estafeta", "Ochocientos metros de adrenalina", "Niveles/Estafeta", 1, 14, 19),
+                L("La Plaza de Toros", "Ni capote ni muleta: tú y tus puños", "Sala2", 2, 9, 12),
+                L("La Feria de Abril", "Rebujito, farolillos y sevillanas", "Sala8", 8, 17, 22),
+                B("El Morlaco", "Seiscientos kilos de mala leche", "Niveles/JefeMorlaco", 2, BossKind.Morlaco, 25, 45),
             }
         },
         new World
@@ -52,11 +52,11 @@ public static class Campaign
             blurb = "Sombrillas, chiringuitos y guiris en su punto. Agua, arena y ladrillo.",
             levels = new[]
             {
-                L("Las Ramblas", "Vigila la cartera... y el móvil", "Sala3", 3, 30, 52),
-                L("Benidorm", "Rascacielos, chanclas y calcetines", "Sala4", 4, 30, 52),
-                L("Magaluf", "Lo que pasa en Magaluf, se queda en Magaluf", "Sala7", 7, 34, 58),
-                L("Lloret de Mar", "Sangría tibia y guiris a la plancha", "Sala9", 9, 40, 68),
-                B("La Gaviota Reina", "Te roba el bocata desde el cielo", "Niveles/JefeGaviota", 4, BossKind.Gaviota, 45, 75),
+                L("Las Ramblas", "Vigila la cartera... y el móvil", "Sala3", 3, 10, 14),
+                L("Benidorm", "Rascacielos, chanclas y calcetines", "Sala4", 4, 11, 15),
+                L("Magaluf", "Lo que pasa en Magaluf, se queda en Magaluf", "Sala7", 7, 11, 15),
+                L("Lloret de Mar", "Sangría tibia y guiris a la plancha", "Sala9", 9, 19, 26),
+                B("La Gaviota Reina", "Te roba el bocata desde el cielo", "Niveles/JefeGaviota", 4, BossKind.Gaviota, 28, 50),
             }
         },
         new World
@@ -65,10 +65,10 @@ public static class Campaign
             blurb = "Molinos, carreteras rectas y un sol que no perdona.",
             levels = new[]
             {
-                L("Campos de La Mancha", "Esos no son gigantes, son molinos", "Sala5", 5, 30, 52),
-                L("La A-7", "Radar a 300 metros. Sonría", "Sala6", 6, 32, 56),
-                L("Campo de Criptana", "Aspas, flechas y queso curado", "Niveles/Criptana", 5, 34, 58),
-                B("El Gigante de las Aspas", "Don Quijote tenía razón", "Niveles/JefeGigante", 5, BossKind.Gigante, 50, 85),
+                L("Campos de La Mancha", "Esos no son gigantes, son molinos", "Sala5", 5, 10, 14),
+                L("La A-7", "Radar a 300 metros. Sonría", "Sala6", 6, 14, 18),
+                L("Campo de Criptana", "Aspas, flechas y queso curado", "Niveles/Criptana", 5, 14, 19),
+                B("El Gigante de las Aspas", "Don Quijote tenía razón", "Niveles/JefeGigante", 5, BossKind.Gigante, 35, 60),
             }
         },
         new World
@@ -77,10 +77,10 @@ public static class Campaign
             blurb = "Allá arriba, entre las nubes. Nieve, abismos y leyendas.",
             levels = new[]
             {
-                L("Valle de Arán", "Abrígate, que refresca", "Niveles/Aran", 11, 28, 50),
-                L("Puerto de Montaña", "Cadenas obligatorias", "Niveles/Puerto", 11, 34, 58),
-                L("Pico Aneto", "3.404 metros de malas ideas", "Niveles/Aneto", 11, 38, 64),
-                B("El Basajaun", "El señor del bosque no quiere turistas", "Niveles/JefeBasajaun", 11, BossKind.Basajaun, 50, 85),
+                L("Valle de Arán", "Abrígate, que refresca", "Niveles/Aran", 11, 13, 18),
+                L("Puerto de Montaña", "Cadenas obligatorias", "Niveles/Puerto", 11, 14, 19),
+                L("Pico Aneto", "3.404 metros de malas ideas", "Niveles/Aneto", 11, 14, 19),
+                B("El Basajaun", "El señor del bosque no quiere turistas", "Niveles/JefeBasajaun", 11, BossKind.Basajaun, 32, 55),
             }
         },
         new World
@@ -89,10 +89,10 @@ public static class Campaign
             blurb = "Cincuenta grados a la sombra (y no hay sombra). El infierno andaluz.",
             levels = new[]
             {
-                L("Poblado del Oeste", "Aquí se rodaban los wésterns", "Niveles/Poblado", 12, 30, 54),
-                L("Rambla Seca", "Ni una gota desde 1987", "Niveles/Rambla", 12, 34, 58),
-                L("Mar de Plástico", "Tomates de invernadero hasta el horizonte", "Niveles/Plastico", 12, 38, 64),
-                B("El Sheriff de Tabernas", "Desenfunda más rápido que Hacienda", "Niveles/JefeSheriff", 12, BossKind.Sheriff, 50, 85),
+                L("Poblado del Oeste", "Aquí se rodaban los wésterns", "Niveles/Poblado", 12, 13, 18),
+                L("Rambla Seca", "Ni una gota desde 1987", "Niveles/Rambla", 12, 13, 18),
+                L("Mar de Plástico", "Tomates de invernadero hasta el horizonte", "Niveles/Plastico", 12, 14, 19),
+                B("El Sheriff de Tabernas", "Desenfunda más rápido que Hacienda", "Niveles/JefeSheriff", 12, BossKind.Sheriff, 32, 55),
             }
         },
         new World
@@ -101,9 +101,9 @@ public static class Campaign
             blurb = "Atascos, terrazas y el último debate. Todo acaba aquí.",
             levels = new[]
             {
-                L("La Gran Vía", "Obras desde tiempos inmemoriales", "Niveles/GranVia", 13, 34, 58),
-                L("Carrera de San Jerónimo", "Prohibido el paso sin acreditación", "Niveles/SanJeronimo", 13, 40, 68),
-                B("Pedro, el Presidente", "Se abre la sesión. Último debate", "Sala10", 10, BossKind.Pedro, 60, 100),
+                L("La Gran Vía", "Obras desde tiempos inmemoriales", "Niveles/GranVia", 13, 15, 20),
+                L("Carrera de San Jerónimo", "Prohibido el paso sin acreditación", "Niveles/SanJeronimo", 13, 16, 21),
+                B("Pedro, el Presidente", "Se abre la sesión. Último debate", "Sala10", 10, BossKind.Pedro, 40, 75),
             }
         },
     };

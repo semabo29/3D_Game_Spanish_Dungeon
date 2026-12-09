@@ -48,6 +48,8 @@ public static class GameSettings
     {
         EnsureLoaded();
         AudioListener.volume = volume / 10f;
+        // Para pruebas en la web sin molestar: ?mute=1 en la URL silencia el juego
+        if ((Application.absoluteURL ?? "").Contains("mute=1")) AudioListener.volume = 0f;
     }
 
     private static void Save()
