@@ -258,6 +258,12 @@ public class WorldMap : MonoBehaviour
             Image[] st = new Image[3];
             int stars = Campaign.Stars(world, i);
             for (int s = 0; s < 3; s++) st[s] = UiKit.Star("E" + s, r, new Vector2((s - 1) * 28f, -size * 0.5f - 22f), 26f, s < stars);
+            // Jamoncito en la esquina si ya tienes el de este nivel
+            if (!lv.IsBoss && Campaign.HasJamon(world, i))
+            {
+                Image jm = UiKit.Panel("Jamon", r, new Vector2(size * 0.42f, size * 0.42f), new Vector2(26f, 26f), new Color(0.6f, 0.27f, 0.12f), Color.black);
+                UiKit.Panel("Tocino", jm.transform, new Vector2(0f, 3f), new Vector2(18f, 7f), new Color(0.95f, 0.88f, 0.8f));
+            }
             nodeStars.Add(st);
             nodes.Add(img);
         }
