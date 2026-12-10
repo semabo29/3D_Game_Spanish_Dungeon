@@ -30,14 +30,14 @@ public class Jamon : MonoBehaviour
         // Cuerdita
         v.Box(3, 10, 2, 3, 10, 2, rope);
         v.Box(3, 15, 3, 3, 16, 3, rope);
-        return v.ToMesh(0.055f, true);
+        return v.ToMesh(0.08f, true);
     });
 
     public static Jamon Create(Transform parent, Vector3 cell)
     {
         GameObject go = new GameObject("Jamon");
         go.transform.SetParent(parent, false);
-        go.transform.position = new Vector3(cell.x, 0.85f, cell.z);
+        go.transform.position = new Vector3(cell.x, 1f, cell.z);
         GameObject m = VoxelLib.Spawn("Modelo", Model(), go.transform, go.transform.position, Quaternion.Euler(0f, 0f, -25f));
         m.transform.localPosition = Vector3.zero;
         // Halo dorado para que se vea entre tanto trasto
@@ -46,7 +46,7 @@ public class Jamon : MonoBehaviour
         Light l = halo.AddComponent<Light>();
         l.type = LightType.Point;
         l.color = new Color(1f, 0.8f, 0.35f);
-        l.range = 1.8f;
+        l.range = 2.4f;
         l.intensity = 1.6f;
         return go.AddComponent<Jamon>();
     }
