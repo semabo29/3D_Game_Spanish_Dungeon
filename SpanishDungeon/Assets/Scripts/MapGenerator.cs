@@ -120,9 +120,9 @@ public class MapGenerator : MonoBehaviour
             // Pruebas en la Vuelta: N supera el nivel, J va al jefe de la zona, 1-6 a cada zona
             if (Input.GetKeyDown(KeyCode.N) && PlayerController.Instance != null && LevelRunner.Instance != null)
                 LevelRunner.Instance.Complete(PlayerController.Instance.GetComponent<PlayerStats>());
-            if (Input.GetKeyDown(KeyCode.J)) { Campaign.Start(Campaign.WorldIndex, Campaign.CurrentWorld.levels.Length - 1); SceneFader.Load("SampleScene"); }
+            if (Input.GetKeyDown(KeyCode.J) && !SceneFader.Busy) { Campaign.Start(Campaign.WorldIndex, Campaign.CurrentWorld.levels.Length - 1); SceneFader.Load("SampleScene"); }
             for (int w = 0; w < Campaign.Worlds.Length; w++)
-                if (Input.GetKeyDown(KeyCode.Alpha1 + w)) { Campaign.Start(w, 0); SceneFader.Load("SampleScene"); }
+                if (Input.GetKeyDown(KeyCode.Alpha1 + w) && !SceneFader.Busy) { Campaign.Start(w, 0); SceneFader.Load("SampleScene"); }
             return;
         }
         // Modo pruebas: V gana la partida (para probar la pantalla de victoria)
@@ -617,7 +617,9 @@ public class MapGenerator : MonoBehaviour
         // Sin derrumbe en las dos primeras salas ni en la del jefe
         if (roomNumber < 3 || roomNumber == mapFiles.Length) yield break;
 
-        yield return new WaitForSeconds(timeBeforeFalling + Estampitas.CrumbleDelayBonus);
+        // La cuenta empieza cuando ya se puede jugar (no mientras se monta la sala)
+        while (InputLocked) yield return null;
+        yield return new WaitForSeconds(timeBeforeFalling + Estampitas.CrumbleDelayBonus + (Campaign.Active ? 2f : 0f));
         float fallSpeed = this.fallSpeed * Estampitas.CrumbleSlowdown;
 
         if (GameHUD.Instance != null)

@@ -167,7 +167,7 @@ public class LevelRunner : MonoBehaviour
         Button first;
         if (hasNext)
         {
-            first = UiKit.Button("Siguiente", card, "SIGUIENTE", new Vector2(-280f, y), new Vector2(250f, 70f), () => { Campaign.Start(nw, nl); SceneFader.Load("SampleScene"); }, 0);
+            first = UiKit.Button("Siguiente", card, "SIGUIENTE", new Vector2(-280f, y), new Vector2(250f, 70f), () => { if (SceneFader.Busy) return; Campaign.Start(nw, nl); SceneFader.Load("SampleScene"); }, 0);
             UiKit.Button("Repetir", card, "REPETIR", new Vector2(0f, y), new Vector2(250f, 70f), () => SceneFader.Load("SampleScene"), 1);
             UiKit.Button("Mapa", card, "MAPA", new Vector2(280f, y), new Vector2(250f, 70f), () => { Campaign.ReturnToMap = true; SceneFader.Load("MenuPrincipal"); }, 2, true);
         }
