@@ -41,6 +41,8 @@ public static class Achievements
         new Def("futbol",    "Futbolista de barrio",          "Patea 25 latas en total."),
         new Def("matricula", "Matrícula de honor",           "Consigue 3 estrellas en un nivel de La Vuelta."),
         new Def("vuelta",    "La Vuelta a España",            "Derrota a los seis jefes de La Vuelta."),
+        new Def("bellota",   "Cinco Jotas",                   "Encuentra tu primer jamón de bellota escondido."),
+        new Def("dehesa",    "Toda la dehesa",                "Consigue todos los jamones de bellota de La Vuelta."),
         new Def("todo",      "Spanish Dungeon al completo",   "Desbloquea todos los demás logros."),
     };
 
@@ -124,6 +126,7 @@ public static class Achievements
     public static void OnBocadillo() { if (AddCounter("bocadillos") >= 3) Unlock("bocata"); }
     public static void OnPigeon() { if (AddCounter("palomas") >= 20) Unlock("palomas"); }
     public static void OnJamon() => Unlock("pata");
+    public static void OnJamonBellota(int got, int max) { Unlock("bellota"); if (got >= max) Unlock("dehesa"); }
     public static void OnCat() { if (AddCounter("gatos") >= 10) Unlock("gatos"); }
     public static void OnRoomCleared() { if (RunStats.RoomsCleared >= 5) Unlock("escoba"); }
     public static void OnSeagullTheft() => Unlock("gaviota");

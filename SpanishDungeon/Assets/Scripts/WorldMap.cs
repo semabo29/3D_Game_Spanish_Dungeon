@@ -278,7 +278,7 @@ public class WorldMap : MonoBehaviour
         worldRegion.text = w.region;
         worldBlurb.text = worldUnlocked ? w.blurb : "Derrota al jefe de la zona anterior para llegar aquí.";
         int ws = Campaign.WorldStars(world);
-        worldStars.text = "Estrellas de la zona: " + ws + " / " + (w.levels.Length * 3);
+        worldStars.text = "Estrellas de la zona: " + ws + " / " + (w.levels.Length * 3) + "     ·     Jamones: " + Campaign.WorldJamones(world) + " / " + Campaign.WorldJamonSlots(world);
         totalStars.text = Campaign.TotalStars() + " / " + Campaign.MaxStars();
 
         Campaign.Level lv = w.levels[level];
@@ -288,6 +288,7 @@ public class WorldMap : MonoBehaviour
         float best = Campaign.BestTime(world, level);
         lvInfo.text = unlocked
             ? "Récord: " + Campaign.FormatTime(best) + "     ·     <color=#FFD21A>3 estrellas</color> " + Campaign.FormatTime(lv.par3) + "   <color=#FFD21A>2 estrellas</color> " + Campaign.FormatTime(lv.par2)
+              + (lv.IsBoss ? "" : Campaign.HasJamon(world, level) ? "\n<color=#FFB25A>Jamón de bellota conseguido</color>" : "\n<color=#999999>Jamón de bellota: escondido en el nivel</color>")
             : "";
         playButton.interactable = unlocked;
         playLabel.text = unlocked ? (lv.IsBoss ? "¡AL JEFE!" : "¡A JUGAR!") : "BLOQUEADO";

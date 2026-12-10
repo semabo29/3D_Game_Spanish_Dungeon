@@ -193,6 +193,38 @@ public static class Campaign
         return Completed(w, l - 1);
     }
 
+    // Jamones de bellota escondidos (uno por nivel normal)
+    public static bool HasJamon(int w, int l) => PlayerPrefs.GetInt(Key(w, l) + "_jamon", 0) == 1;
+    public static void SaveJamon(int w, int l) { PlayerPrefs.SetInt(Key(w, l) + "_jamon", 1); PlayerPrefs.Save(); }
+
+    public static int WorldJamones(int w)
+    {
+        int n = 0;
+        for (int l = 0; l < Worlds[w].levels.Length; l++) if (HasJamon(w, l)) n++;
+        return n;
+    }
+
+    public static int WorldJamonSlots(int w)
+    {
+        int n = 0;
+        foreach (Level lv in Worlds[w].levels) if (!lv.IsBoss) n++;
+        return n;
+    }
+
+    public static int TotalJamones()
+    {
+        int n = 0;
+        for (int w = 0; w < Worlds.Length; w++) n += WorldJamones(w);
+        return n;
+    }
+
+    public static int MaxJamones()
+    {
+        int n = 0;
+        for (int w = 0; w < Worlds.Length; w++) n += WorldJamonSlots(w);
+        return n;
+    }
+
     public static int WorldStars(int w)
     {
         int s = 0;

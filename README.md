@@ -76,9 +76,10 @@
   5. **Desierto de Tabernas** (poblado del Oeste, rambla seca, mar de plástico; un infierno de calor) → **El Sheriff de Tabernas**, que dispara en cruz.
   6. **Madrid** (Gran Vía, Carrera de San Jerónimo) → **Pedro, el Presidente**.
 - ⭐ **Estrellas por tiempo**: cada nivel da 1, 2 o 3 estrellas según lo rápido que lo superes. El crono muestra en todo momento las estrellas que aún puedes conseguir; se guardan las estrellas y el mejor tiempo.
+- 🍖 **Jamones de bellota escondidos**: cada nivel normal esconde uno en un rincón apartado. Solo es tuyo si lo coges y llegas a la meta; el mapa lleva la cuenta por zona. Pulsa **R** para reintentar un nivel al momento.
 - 🏁 **Pantalla de nivel superado** con las estrellas apareciendo una a una, tu tiempo, el récord y los botones *Siguiente*, *Repetir* y *Mapa*.
 - La **ruta clásica** de 10 salas seguidas (con chiringuito y estampitas) sigue disponible desde el mapa.
-- Logros nuevos: "Matrícula de honor" (3 estrellas en un nivel) y "La Vuelta a España" (los seis jefes).
+- Logros nuevos: "Matrícula de honor" (3 estrellas en un nivel), "La Vuelta a España" (los seis jefes), "Cinco Jotas" (primer jamón) y "Toda la dehesa" (todos los jamones).
 
 **Física y animación (nuevo)**
 - 🧱 **La sala se monta sola** al entrar: el suelo emerge desde el jugador, las paredes caen del cielo y el resto aparece con un saltito.
@@ -97,7 +98,7 @@
 
 **Humor (nuevo)**
 - Frases de cada sala ("Esos no son gigantes, son molinos", "Radar a 300 metros. Sonría"…), gritos específicos para cada enemigo, **causa de la muerte** en la pantalla de Game Over ("pinchado como una aceituna", "víctima de un decreto ley"…), consejos de la abuela en el menú de pausa y frases en el menú principal.
-- 🏅 **Logros** con nombre propio (29 en total) ("Más rico que un emérito", "Gravedad 1 - Torrento 0", "Espantapalomas"…), con aviso en pantalla y menú de logros.
+- 🏅 **Logros** con nombre propio (31 en total) ("Más rico que un emérito", "Gravedad 1 - Torrento 0", "Espantapalomas"…), con aviso en pantalla y menú de logros.
 
 **Interfaz, accesibilidad y control (nuevo)**
 - ❤️ HUD nuevo: corazones y monedas en *pixel art*, barra de la lotería, progreso de salas, power-ups activos, latido y viñeta roja cuando te queda un corazón, fundido entre salas y tutorial en las primeras partidas.
@@ -375,9 +376,10 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
   5. **Desierto de Tabernas** (western town, dry riverbed, sea of greenhouses; a heat inferno) → **El Sheriff de Tabernas**, who shoots in a cross.
   6. **Madrid** (Gran Vía, Carrera de San Jerónimo) → **Pedro, el Presidente**.
 - ⭐ **Stars by time**: each level awards 1, 2 or 3 stars depending on how fast you clear it. The timer always shows the stars you can still get; stars and best times are saved.
+- 🍖 **Hidden Iberian hams**: every normal level hides one in an out-of-the-way corner. It only counts if you grab it and reach the goal; the map tracks them per zone. Press **R** to instantly retry a level.
 - 🏁 **Level clear screen** with stars popping in one by one, your time, the record and *Next*, *Retry* and *Map* buttons.
 - The **classic 10-room run** (with the beach bar and holy cards) is still available from the map.
-- New achievements: "Matrícula de honor" (3 stars on a level) and "La Vuelta a España" (all six bosses).
+- New achievements: "Matrícula de honor" (3 stars on a level), "La Vuelta a España" (all six bosses), "Cinco Jotas" (first ham) and "Toda la dehesa" (every ham).
 
 **Physics and animation (new)**
 - 🧱 **Rooms assemble themselves**: the floor rises outwards from the player, walls drop from the sky and everything else pops in.
@@ -396,7 +398,7 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 
 **Humour (new)**
 - Per-room taglines, enemy-specific kill shouts, a **cause of death** on the Game Over screen, grandma's tips on the pause menu and splash lines on the main menu.
-- 🏅 **Achievements** with tongue-in-cheek names (29 in total), with on-screen pop-ups and an achievements menu.
+- 🏅 **Achievements** with tongue-in-cheek names (31 in total), with on-screen pop-ups and an achievements menu.
 
 **UI, accessibility and controls (new)**
 - ❤️ New HUD: pixel-art hearts and coins, lottery bar, room progress, active power-ups, heartbeat and red vignette on your last heart, fade between rooms and a tutorial for the first runs.

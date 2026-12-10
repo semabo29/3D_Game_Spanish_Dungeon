@@ -21,6 +21,15 @@ public class LevelRunner : MonoBehaviour
 
     public float Elapsed => time;
     public bool Finished => finished;
+    public bool GotJamon { get; private set; }
+    private TextMeshProUGUI jamonText;
+
+    public void TakeJamon()
+    {
+        GotJamon = true;
+        if (jamonText != null) { jamonText.text = "JAMÓN: ¡EN EL ZURRÓN!"; jamonText.color = new Color(1f, 0.75f, 0.35f); }
+        if (GameHUD.Instance != null) GameHUD.Instance.ShowToast("¡Jamón de bellota! Llévalo hasta la meta", new Color(1f, 0.75f, 0.35f), 2f);
+    }
 
     public static LevelRunner Create()
     {
@@ -58,7 +67,10 @@ public class LevelRunner : MonoBehaviour
         timerText = UiKit.Text("Tiempo", pill, "0:00.0", new Vector2(-110f, -14f), 40f, Color.white, FontStyles.Bold, 220f);
         for (int i = 0; i < 3; i++) hudStars[i] = UiKit.Star("Estrella" + i, pill, new Vector2(40f + i * 44f, -14f), 38f, true);
         nextText = UiKit.Text("Objetivo", pill, "", new Vector2(220f, -14f), 20f, new Color(1f, 1f, 1f, 0.75f), FontStyles.Bold, 120f);
-        UiKit.Text("Reintentar", pill, "R: reintentar", new Vector2(0f, -62f), 16f, new Color(1f, 1f, 1f, 0.55f), FontStyles.Bold, 300f);
+        bool hasSlot = !lv.IsBoss;
+        bool had = hasSlot && Campaign.HasJamon(Campaign.WorldIndex, Campaign.LevelIndex);
+        string jamonInfo = !hasSlot ? "" : had ? "   ·   Jamón: ya lo tienes" : "   ·   Jamón: escondido";
+        jamonText = UiKit.Text("Reintentar", pill, "R: reintentar" + jamonInfo, new Vector2(0f, -62f), 16f, new Color(1f, 1f, 1f, 0.6f), FontStyles.Bold, 520f);
     }
 
     void Update()
@@ -118,6 +130,9 @@ public class LevelRunner : MonoBehaviour
         int stars = Campaign.StarsFor(lv, time);
         int before = Campaign.Stars(w, l);
         bool record = Campaign.Save(w, l, time, stars);
+        bool newJamon = GotJamon && !Campaign.HasJamon(w, l);
+        if (GotJamon) Campaign.SaveJamon(w, l);
+        if (newJamon) Achievements.OnJamonBellota(Campaign.TotalJamones(), Campaign.MaxJamones());
         bool worldDone = lv.IsBoss && before == 0;
         Achievements.OnLevelComplete(stars, lv.IsBoss);
 
@@ -158,6 +173,11 @@ public class LevelRunner : MonoBehaviour
         TextMeshProUGUI timeT = UiKit.Text("Tiempo", card, "TIEMPO  " + Campaign.FormatTime(time), new Vector2(0f, -60f), 42f, Color.white);
         float best = Campaign.BestTime(Campaign.WorldIndex, Campaign.LevelIndex);
         TextMeshProUGUI bestT = UiKit.Text("Record", card, record ? "¡NUEVO RÉCORD!" : "Récord: " + Campaign.FormatTime(best), new Vector2(0f, -112f), 30f, record ? new Color(0.5f, 1f, 0.55f) : new Color(1f, 1f, 1f, 0.7f));
+        if (!lv.IsBoss)
+        {
+            bool has = Campaign.HasJamon(Campaign.WorldIndex, Campaign.LevelIndex);
+            UiKit.Text("Jamon", card, GotJamon ? "+ ¡JAMÓN DE BELLOTA!" : has ? "Jamón de bellota: ya era tuyo" : "Jamón de bellota: sigue escondido...", new Vector2(0f, -196f), 24f, GotJamon ? new Color(1f, 0.75f, 0.35f) : new Color(1f, 1f, 1f, 0.5f), FontStyles.Bold, 800f);
+        }
         UiKit.Text("Objetivos", card, "<color=#FFD21A>3 estrellas</color> " + Campaign.FormatTime(lv.par3) + "   ·   <color=#FFD21A>2 estrellas</color> " + Campaign.FormatTime(lv.par2) + "   ·   <color=#FFD21A>1</color> llegar a la meta",
             new Vector2(0f, -158f), 24f, new Color(1f, 1f, 1f, 0.6f), FontStyles.Normal);
 

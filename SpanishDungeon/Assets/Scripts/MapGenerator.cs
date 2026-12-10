@@ -341,6 +341,12 @@ public class MapGenerator : MonoBehaviour
         }
 
         SpawnReinforcements(layout);
+        // La Vuelta: un jamón de bellota escondido en cada nivel normal
+        if (campaign && !Campaign.Current.IsBoss)
+        {
+            Vector3? jc = Jamon.PickCell(layout, Campaign.WorldIndex * 97 + Campaign.LevelIndex * 13 + 7);
+            if (jc.HasValue) Jamon.Create(transform, jc.Value);
+        }
 
         List<Transform> spawned = new List<Transform>();
         foreach (Transform child in transform)
