@@ -120,6 +120,16 @@ public class MapGenerator : MonoBehaviour
             // Pruebas en la Vuelta: N supera el nivel, J va al jefe de la zona, 1-6 a cada zona
             if (Input.GetKeyDown(KeyCode.N) && PlayerController.Instance != null && LevelRunner.Instance != null)
                 LevelRunner.Instance.Complete(PlayerController.Instance.GetComponent<PlayerStats>());
+            // G trae el jamón escondido a la casilla de delante de Torrento
+            if (Input.GetKeyDown(KeyCode.G) && PlayerController.Instance != null)
+            {
+                Jamon j = FindObjectOfType<Jamon>();
+                if (j != null)
+                {
+                    Vector3 pp = PlayerController.Instance.transform.position;
+                    j.transform.position = new Vector3(Mathf.Round(pp.x) + 1f, j.transform.position.y, Mathf.Round(pp.z));
+                }
+            }
             if (Input.GetKeyDown(KeyCode.J) && !SceneFader.Busy) { Campaign.Start(Campaign.WorldIndex, Campaign.CurrentWorld.levels.Length - 1); SceneFader.Load("SampleScene"); }
             for (int w = 0; w < Campaign.Worlds.Length; w++)
                 if (Input.GetKeyDown(KeyCode.Alpha1 + w) && !SceneFader.Busy) { Campaign.Start(w, 0); SceneFader.Load("SampleScene"); }
