@@ -13,6 +13,8 @@ public class LimbRig : MonoBehaviour
     public Transform Head { get; private set; }
 
     private Transform legL, legR, armL, armR, head, torso;
+    private Transform legBL, legBR;       // patas traseras (solo cuadrúpedos)
+    private bool quad;
     private Vector3 rightAxis, fwdAxis;   // ejes del personaje en el espacio del modelo
     private Vector3 lastPos;
     private float phase, amp, stepSign = 1f, gridSize = 1f;
@@ -27,7 +29,10 @@ public class LimbRig : MonoBehaviour
 
     // ---------- Construcción ----------
 
-    public static LimbRig Build(GameObject root, bool arms, float hipFrac = 0.36f, float neckFrac = 0.72f)
+    // Cuadrúpedo (toros): cuatro patas al trote en diagonal y cabeza que embiste
+    public static LimbRig BuildQuad(GameObject root, float hipFrac = 0.3f) => Build(root, false, hipFrac, 0.72f, true);
+
+    public static LimbRig Build(GameObject root, bool arms, float hipFrac = 0.36f, float neckFrac = 0.72f, bool quadruped = false, float armOut = -1f)
     {
         if (root.GetComponent<LimbRig>() != null) return root.GetComponent<LimbRig>();
 
@@ -89,26 +94,65 @@ public class LimbRig : MonoBehaviour
         bool legs = gap > W * 0.03f;
         if (!legs) return null;
 
+        // Cuadrúpedo: además, hueco entre patas delanteras y traseras, y la cabeza en el extremo más gordo
+        float dSplit = 0f, headD = float.MaxValue, headSign = 1f, lowMinD = 0f, lowMaxD = 0f;
+        if (quadruped)
+        {
+            List<float> legD = new List<float>();
+            foreach (Vector3 p in v3) if (Vector3.Dot(p, up) < hipH - 0.04f * H) legD.Add(Vector3.Dot(p, fwd));
+            legD.Sort();
+            lowMinD = legD[0]; lowMaxD = legD[legD.Count - 1];
+            float dGap = 0f;
+            for (int i = 1; i < legD.Count; i++)
+            {
+                float a = legD[i - 1], b = legD[i];
+                float mid = (a + b) * 0.5f;
+                if (mid < lowMinD + (lowMaxD - lowMinD) * 0.25f || mid > lowMinD + (lowMaxD - lowMinD) * 0.75f) continue;
+                if (b - a > dGap) { dGap = b - a; dSplit = mid; }
+            }
+            if (dGap < (maxD - minD) * 0.03f) return null;
+            int front = 0, back = 0;
+            foreach (Vector3 p in v3)
+            {
+                float d = Vector3.Dot(p, fwd);
+                if (d > lowMaxD) front++; else if (d < lowMinD) back++;
+            }
+            headSign = front >= back ? 1f : -1f;
+            float L = maxD - minD;
+            headD = headSign > 0f ? lowMaxD + 0.06f * L : -(lowMinD - 0.06f * L);
+        }
+
         // Clasificamos cada triángulo por su centro
-        const int TORSO = 0, LEGL = 1, LEGR = 2, ARML = 3, ARMR = 4, HEAD = 5;
-        List<int>[] parts = new List<int>[6];
-        for (int i = 0; i < 6; i++) parts[i] = new List<int>();
+        const int TORSO = 0, LEGL = 1, LEGR = 2, ARML = 3, ARMR = 4, HEAD = 5, LEGBL = 6, LEGBR = 7;
+        List<int>[] parts = new List<int>[8];
+        for (int i = 0; i < 8; i++) parts[i] = new List<int>();
+        float halfW = W * 0.5f, midS = (minS + maxS) * 0.5f;
         for (int t = 0; t < tris.Length; t += 3)
         {
             Vector3 c = (v3[tris[t]] + v3[tris[t + 1]] + v3[tris[t + 2]]) / 3f;
-            float h = Vector3.Dot(c, up), s = Vector3.Dot(c, right);
+            float h = Vector3.Dot(c, up), s = Vector3.Dot(c, right), dd = Vector3.Dot(c, fwd);
             int part = TORSO;
-            if (h < hipH) part = s < split ? LEGL : LEGR;
+            if (quadruped)
+            {
+                bool frontLeg = (dd > dSplit) == (headSign > 0f);
+                if (h < hipH) part = s < split ? (frontLeg ? LEGL : LEGBL) : (frontLeg ? LEGR : LEGBR);
+                else if (dd * headSign > headD) part = HEAD;
+            }
+            else if (h < hipH) part = s < split ? LEGL : LEGR;
             else if (h > neckH) part = HEAD;
-            else if (arms && s < lo - W * 0.015f) part = ARML;
-            else if (arms && s > hi + W * 0.015f) part = ARMR;
+            else if (arms && armOut > 0f && s < midS - armOut * halfW) part = ARML;
+            else if (arms && armOut > 0f && s > midS + armOut * halfW) part = ARMR;
+            else if (arms && armOut <= 0f && s < lo - W * 0.015f) part = ARML;
+            else if (arms && armOut <= 0f && s > hi + W * 0.015f) part = ARMR;
             parts[part].Add(tris[t]); parts[part].Add(tris[t + 1]); parts[part].Add(tris[t + 2]);
         }
         // Una pierna con muy poco no es una pierna
         if (parts[LEGL].Count < 18 || parts[LEGR].Count < 18) return null;
+        if (quadruped && (parts[LEGBL].Count < 18 || parts[LEGBR].Count < 18)) return null;
 
         LimbRig rig = root.AddComponent<LimbRig>();
-        rig.isPlayer = arms;
+        rig.isPlayer = arms && root.GetComponent<PlayerController>() != null;
+        rig.quad = quadruped;
         rig.rightAxis = right;
         rig.fwdAxis = fwd;
         Material[] mats = mr.sharedMaterials;
@@ -163,12 +207,26 @@ public class LimbRig : MonoBehaviour
         // Bisagras: caderas arriba de cada pierna, hombros en el borde interior de cada brazo, cuello
         float legLc = (lo + split) * 0.5f, legRc = (split + hi) * 0.5f;
         rig.torso = Make("Tronco", parts[TORSO], Vector3.zero);
-        rig.legL = Make("PiernaI", parts[LEGL], P(legLc, hipH, midD));
-        rig.legR = Make("PiernaD", parts[LEGR], P(legRc, hipH, midD));
-        rig.head = Make("Cabeza", parts[HEAD], P((minS + maxS) * 0.5f, neckH, midD));
+        if (quadruped)
+        {
+            float fD = headSign > 0f ? (dSplit + lowMaxD) * 0.5f : (lowMinD + dSplit) * 0.5f;
+            float bD = headSign > 0f ? (lowMinD + dSplit) * 0.5f : (dSplit + lowMaxD) * 0.5f;
+            rig.legL = Make("PataDI", parts[LEGL], P(legLc, hipH, fD));
+            rig.legR = Make("PataDD", parts[LEGR], P(legRc, hipH, fD));
+            rig.legBL = Make("PataTI", parts[LEGBL], P(legLc, hipH, bD));
+            rig.legBR = Make("PataTD", parts[LEGBR], P(legRc, hipH, bD));
+            rig.head = Make("Cabeza", parts[HEAD], P(midS, minH + 0.55f * H, headD * headSign));
+        }
+        else
+        {
+            rig.legL = Make("PiernaI", parts[LEGL], P(legLc, hipH, midD));
+            rig.legR = Make("PiernaD", parts[LEGR], P(legRc, hipH, midD));
+            rig.head = Make("Cabeza", parts[HEAD], P(midS, neckH, midD));
+        }
         float shoulderH = minH + (hipFrac + (neckFrac - hipFrac) * 0.85f) * H;
-        if (parts[ARML].Count >= 12) rig.armL = Make("BrazoI", parts[ARML], P(lo, shoulderH, midD));
-        if (parts[ARMR].Count >= 12) rig.armR = Make("BrazoD", parts[ARMR], P(hi, shoulderH, midD));
+        float shL = armOut > 0f ? midS - armOut * halfW : lo, shR = armOut > 0f ? midS + armOut * halfW : hi;
+        if (parts[ARML].Count >= 12) rig.armL = Make("BrazoI", parts[ARML], P(shL, shoulderH, midD));
+        if (parts[ARMR].Count >= 12) rig.armR = Make("BrazoD", parts[ARMR], P(shR, shoulderH, midD));
         rig.Head = rig.head;
 
         // Fuera la pieza única (destruida, no desactivada: así nadie la vuelve a encender)
@@ -178,6 +236,7 @@ public class LimbRig : MonoBehaviour
         rig.lastPos = root.transform.position;
         rig.seed = Random.value * 10f;
         if (!arms) { rig.swingLegs = 26f; }
+        if (quadruped) { rig.swingLegs = 30f; }
         return rig;
     }
 
@@ -192,6 +251,9 @@ public class LimbRig : MonoBehaviour
     }
 
     public void Cheer() => cheer = 1f;
+    // Cabeza gacha mientras dura la embestida (cuadrúpedos)
+    public void SetCharging(bool on) => chargeTarget = on ? 1f : 0f;
+    private float charge, chargeTarget;
     public void Flinch() => flinch = 1f;
 
     // ---------- Animación ----------
@@ -258,6 +320,7 @@ public class LimbRig : MonoBehaviour
         strike = Mathf.MoveTowards(strike, 0f, dt * 4.5f);
         cheer = Mathf.MoveTowards(cheer, 0f, dt * 0.45f);
         flinch = Mathf.MoveTowards(flinch, 0f, dt * 3f);
+        charge = Mathf.MoveTowards(charge, chargeTarget, dt * 5f);
 
         // Cayendo al vacío: pataleo y brazos al cielo
         bool falling = vy < -2.5f;
@@ -268,6 +331,9 @@ public class LimbRig : MonoBehaviour
         float legFlail = flail * Mathf.Sin(t * 22f) * 35f;
         SetRot(legL, -legA + legFlail, 0f);
         SetRot(legR, legA - legFlail + tapAngle, 0f);
+        // Trote en diagonal: la trasera de cada lado va con la delantera del otro
+        SetRot(legBL, legA - legFlail, 0f);
+        SetRot(legBR, -legA + legFlail, 0f);
 
         // Brazos: a contrapié de la pierna de su lado, más puñetazo, celebración y susto
         float idleSway = Mathf.Sin(t * 1.8f) * 3f * (1f - amp);
@@ -292,11 +358,17 @@ public class LimbRig : MonoBehaviour
         {
             float nod = -headLag * 5f + Mathf.Sin(t * 2.2f) * 1.5f * (1f - amp) + strike * 8f - cheerK * 12f + flinch * 10f
                         + sleepK * (22f + Mathf.Sin(t * 1.3f) * 4f);
+            // El toro baja los cuernos al embestir y cabecea al trotar
+            if (quad) nod = Mathf.Sin(phase * 2f) * 6f * amp + Mathf.Sin(t * 1.7f) * 3f * (1f - amp) + charge * 24f - flinch * 14f;
             float tilt = swing * 4f;
             SetRot(head, nod, tilt);
         }
         // El tronco se retuerce un pelín al andar
-        if (torso != null) torso.localRotation = Quaternion.AngleAxis(swing * 4f, Vector3.Cross(rightAxis, fwdAxis));
+        if (torso != null)
+        {
+            if (quad) torso.localRotation = Quaternion.AngleAxis(Mathf.Sin(phase * 2f) * 2.5f * amp, rightAxis);
+            else torso.localRotation = Quaternion.AngleAxis(swing * 4f, Vector3.Cross(rightAxis, fwdAxis));
+        }
     }
 
     // pitch: giro adelante/atrás (eje lateral); roll: giro hacia los lados (eje frontal)

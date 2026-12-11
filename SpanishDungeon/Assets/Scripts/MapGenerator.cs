@@ -429,6 +429,8 @@ public class MapGenerator : MonoBehaviour
         if (go.GetComponent<JuiceAnimator>() != null) return;
         if (go.GetComponent<EnemyPatrol>() != null)
         {
+            // Toros: cuatro patas al trote y cabeza que cabecea
+            LimbRig.BuildQuad(go, 0.38f);
             JuiceAnimator a = go.AddComponent<JuiceAnimator>();
             a.hopHeight = 0.12f;
             a.waddle = 9f;

@@ -28,6 +28,9 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
     private bool phase2;
     private Transform visual;
     private Transform wingL, wingR, sails;
+    private LimbRig rig;
+    private Vector3 lastPos;
+    private float walkPhase, walkAmp, squashHit;
     private Vector3 facing = Vector3.left;
     private BoxCollider col;
     private GameObject dizzy;
@@ -94,6 +97,15 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
                 break;
         }
         hp = maxHp;
+        // Articulaciones: patas al trote, piernas, brazos y cabeza
+        switch (kind)
+        {
+            case Campaign.BossKind.Morlaco: rig = LimbRig.BuildQuad(gameObject, 0.24f); break;
+            case Campaign.BossKind.Gaviota: rig = LimbRig.Build(gameObject, false, 0.18f, 0.6f); break;
+            case Campaign.BossKind.Basajaun: rig = LimbRig.Build(gameObject, true, 0.16f, 0.72f, false, 0.66f); break;
+            case Campaign.BossKind.Sheriff: rig = LimbRig.Build(gameObject, false, 0.32f, 0.64f); break;
+        }
+        lastPos = transform.position;
         renderers.AddRange(GetComponentsInChildren<Renderer>());
     }
 
@@ -146,6 +158,8 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         hp--;
         invuln = 1.1f;
         hurtFlash = 1f;
+        squashHit = 1f;
+        if (rig != null) rig.Flinch();
         GameFeel.Shake(0.22f, 0.22f);
         GameFeel.Hitstop(0.08f);
         Sfx.Play(SfxType.Smash, 0.9f, 0.8f);
@@ -393,6 +407,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
 
                 Mark(path);
                 GameFeel.FloatingText(transform.position + Vector3.up * 1.2f, "¡Rasca la pata!", new Color(1f, 0.5f, 0.3f), 4f);
+                if (rig != null) rig.SetCharging(true);
                 float warn = phase2 ? 0.6f : 0.95f;
                 for (float w = 0f; w < warn; w += Time.deltaTime)
                 {
@@ -426,6 +441,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
             }
 
             // Se estampa: aturdido y vulnerable
+            if (rig != null) rig.SetCharging(false);
             GameFeel.Shake(0.3f, 0.25f);
             Sfx.Play(SfxType.Smash, 0.8f, 0.5f);
             GameFeel.FloatingText(transform.position + Vector3.up * 1.2f, "¡PUM!", Color.white, 5f);
@@ -614,6 +630,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
                 balls.Add(b.transform);
             }
             Sfx.Play(SfxType.Thunder, 0.5f, 1.8f);
+            if (rig != null) rig.Cheer();   // ruge con los brazos en alto
             bool hurt = false;
             for (float t = 0f; t < 1.1f; t += Time.deltaTime)
             {
@@ -668,6 +685,8 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
                 yield return new WaitForSeconds(phase2 ? 0.7f : 1.0f);
                 ClearMarkers();
                 Sfx.Play(SfxType.Smash, 1f, 1.8f);
+                if (rig != null) rig.Strike(facing);
+                squashHit = 0.5f;
                 GameFeel.Shake(0.12f, 0.12f);
                 GameFeel.FloatingText(new Vector3(pc.x, 1.2f, pc.y), "¡BANG!", new Color(1f, 0.6f, 0.2f), 6f);
                 GameFeel.VoxelBurst(transform.position + Vector3.up * 0.6f + facing * 0.5f, new Color(1f, 0.8f, 0.3f), 6, 3f);
@@ -717,9 +736,19 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
 
         // Respiración / aleteo
         float t = Time.time;
+        // Al andar: contoneo y saltito (el Gigante, que no tiene piernas, se bambolea entero)
+        Vector3 dp = transform.position - lastPos; dp.y = 0f;
+        lastPos = transform.position;
+        bool walking = dt > 0f && dp.magnitude / dt > 0.2f && dp.magnitude < 0.9f;
+        if (walking) walkPhase += dp.magnitude * Mathf.PI;
+        walkAmp = Mathf.MoveTowards(walkAmp, walking ? 1f : 0f, dt * (walking ? 8f : 4f));
+        squashHit = Mathf.MoveTowards(squashHit, 0f, dt * 2.5f);
+        float wobble = kind == Campaign.BossKind.Gigante ? 7f : 3f;
+        visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(walkPhase) * wobble * walkAmp + Mathf.Sin(squashHit * 25f) * squashHit * 6f);
         if (kind != Campaign.BossKind.Gaviota || !airborne)
         {
-            float b = 1f + Mathf.Sin(t * 3f) * 0.03f;
+            float b = 1f + Mathf.Sin(t * 3f) * 0.03f + Mathf.Abs(Mathf.Sin(walkPhase)) * 0.05f * walkAmp
+                      - Mathf.Sin(Mathf.Clamp01(1f - squashHit) * Mathf.PI) * 0.18f * (squashHit > 0f ? 1f : 0f);
             visual.localScale = new Vector3(1f / Mathf.Sqrt(b), b, 1f / Mathf.Sqrt(b));
         }
         if (wingL != null)
@@ -802,7 +831,7 @@ public static class BossModels
         v.Box(-1, 5, 15, 1, 7, 15, red);
         // Cola
         v.Line(new Vector3(0, 10, 0), new Vector3(0, 4, -2), black);
-        v.Set(0, 3, -2, dark);
+        v.Set(0, 4, -3, dark);
         return v.ToMesh(0.075f);
     });
 
@@ -868,7 +897,7 @@ public static class BossModels
         VoxelModel v = new VoxelModel();
         Color fur = C("#6B4A2B"), fur2 = C("#7E5A36"), skin = C("#C9A27E"), beard = C("#D9D2C2"), eye = C("#FFE066"), wood = C("#5C3B22"), leaf = C("#3E8E3B");
         // Cuerpo peludo
-        for (int y = 0; y < 18; y++)
+        for (int y = 2; y < 18; y++)
             for (int x = -5; x <= 5; x++)
                 for (int z = -4; z <= 4; z++)
                 {
@@ -888,8 +917,9 @@ public static class BossModels
         // Brazos
         v.Box(-8, 9, -1, -6, 17, 1, fur); v.Box(6, 9, -1, 8, 17, 1, fur);
         // Cayado con ramitas
-        v.Box(8, 2, 3, 8, 24, 3, wood);
-        v.Set(9, 22, 3, leaf); v.Set(7, 23, 3, leaf); v.Set(9, 24, 3, leaf); v.Set(8, 25, 3, leaf);
+        // (lo lleva en la mano: va con el brazo)
+        v.Box(8, 5, 3, 8, 15, 3, wood);
+        v.Set(9, 15, 3, leaf); v.Set(7, 16, 3, leaf); v.Set(9, 16, 3, leaf); v.Set(8, 17, 3, leaf);
         return v.ToMesh(0.075f);
     });
 
