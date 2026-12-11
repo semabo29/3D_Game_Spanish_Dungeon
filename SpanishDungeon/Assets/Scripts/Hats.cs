@@ -266,6 +266,12 @@ public class HatWearer : MonoBehaviour
             if (vol > bestVolume) { bestVolume = vol; anchor = r.transform; anchorRenderer = r; }
         }
         if (!any || anchor == null) return;
+        // Con esqueleto, el sombrero va en la cabeza (que se mueve por su cuenta)
+        if (TryGetComponent(out LimbRig rig) && rig.Head != null)
+        {
+            anchor = rig.Head;
+            anchorRenderer = rig.Head.GetComponent<Renderer>();
+        }
 
         Vector3 top = new Vector3(bounds.center.x, bounds.max.y - 0.04f, bounds.center.z);
         localOffset = anchor.InverseTransformPoint(top);

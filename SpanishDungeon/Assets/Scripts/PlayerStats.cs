@@ -92,6 +92,7 @@ public class PlayerStats : MonoBehaviour
 
     public void WinGame()
     {
+        if (TryGetComponent(out LimbRig rig)) rig.Cheer();
         if (isDead || GameEnded) return; // Si ya morimos en el último segundo, no ganamos
         if (Campaign.Active)
         {

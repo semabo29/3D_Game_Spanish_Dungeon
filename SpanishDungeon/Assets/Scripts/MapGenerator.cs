@@ -437,6 +437,8 @@ public class MapGenerator : MonoBehaviour
         }
         else if (go.GetComponent<Enemigo_basico>() != null || go.GetComponent<Guiri>() != null)
         {
+            // Piernas que andan (sin brazos: no todos los modelos los separan bien)
+            LimbRig.Build(go, false);
             JuiceAnimator a = go.AddComponent<JuiceAnimator>();
             a.hopHeight = 0.18f;
             a.waddle = 10f;

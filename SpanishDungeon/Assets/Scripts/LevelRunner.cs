@@ -124,6 +124,7 @@ public class LevelRunner : MonoBehaviour
         PlayerStats.MarkEnded();
         PlayerController pc = stats != null ? stats.GetComponent<PlayerController>() : null;
         if (pc != null) pc.enabled = false;
+        if (stats != null && stats.TryGetComponent(out LimbRig rig)) rig.Cheer();
 
         int w = Campaign.WorldIndex, l = Campaign.LevelIndex;
         Campaign.Level lv = Campaign.Current;

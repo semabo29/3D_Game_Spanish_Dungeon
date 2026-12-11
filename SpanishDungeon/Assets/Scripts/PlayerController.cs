@@ -48,6 +48,8 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        // Trocea a Torrento en cabeza, tronco, brazos y piernas para animarlo de verdad
+        LimbRig.Build(gameObject, true);
     }
 
     void OnDestroy()

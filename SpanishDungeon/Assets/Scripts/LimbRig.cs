@@ -1,0 +1,293 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// "Esqueleto" procedural para los personajes voxel, que vienen de una sola pieza:
+// al empezar se trocea la malla en cabeza, tronco, brazos y piernas (cada trozo con su
+// bisagra en la articulación) y se animan a mano: piernas que se alternan a cada paso,
+// brazos a contrapié, cabeza que rebota con retraso, puñetazo al atacar, brazos arriba al
+// ganar, pataleo al caer al vacío y algún que otro golpecito con el pie en reposo.
+// Si la malla no se deja trocear con garantías (sin hueco entre piernas, sin lectura...),
+// no toca nada y el personaje sigue como estaba.
+public class LimbRig : MonoBehaviour
+{
+    public Transform Head { get; private set; }
+
+    private Transform legL, legR, armL, armR, head, torso;
+    private Vector3 rightAxis, fwdAxis;   // ejes del personaje en el espacio del modelo
+    private Vector3 lastPos;
+    private float phase, amp, stepSign = 1f, gridSize = 1f;
+    private float strike, strikeSide = 1f;
+    private float cheer, flinch;
+    private float idleTime, tapTimer = 4f, tap;
+    private float headLag;
+    private float seed;
+    private bool isPlayer;
+    private float swingLegs = 32f, swingArms = 38f;
+
+    // ---------- Construcción ----------
+
+    public static LimbRig Build(GameObject root, bool arms, float hipFrac = 0.36f, float neckFrac = 0.72f)
+    {
+        if (root.GetComponent<LimbRig>() != null) return root.GetComponent<LimbRig>();
+
+        // La malla del personaje: la más grande de sus hijos
+        MeshFilter mf = null;
+        float best = 0f;
+        foreach (MeshFilter f in root.GetComponentsInChildren<MeshFilter>())
+        {
+            if (f.sharedMesh == null || f.transform == root.transform) continue;
+            Vector3 s = f.sharedMesh.bounds.size;
+            float v = s.x * s.y * s.z;
+            if (v > best) { best = v; mf = f; }
+        }
+        if (mf == null || !mf.sharedMesh.isReadable || mf.sharedMesh.subMeshCount != 1) return null;
+        MeshRenderer mr = mf.GetComponent<MeshRenderer>();
+        if (mr == null) return null;
+
+        Mesh mesh = mf.sharedMesh;
+        Vector3[] v3 = mesh.vertices;
+        Vector3[] nrm = mesh.normals;
+        Vector2[] uv = mesh.uv;
+        Color[] col = mesh.colors;
+        int[] tris = mesh.triangles;
+        if (v3.Length == 0 || tris.Length == 0) return null;
+
+        Transform mt = mf.transform;
+        Vector3 up = mt.InverseTransformDirection(root.transform.up).normalized;
+        Vector3 right = mt.InverseTransformDirection(root.transform.right).normalized;
+        Vector3 fwd = mt.InverseTransformDirection(root.transform.forward).normalized;
+
+        float minH = float.MaxValue, maxH = float.MinValue, minS = float.MaxValue, maxS = float.MinValue, minD = float.MaxValue, maxD = float.MinValue;
+        foreach (Vector3 p in v3)
+        {
+            float h = Vector3.Dot(p, up), s = Vector3.Dot(p, right), d = Vector3.Dot(p, fwd);
+            minH = Mathf.Min(minH, h); maxH = Mathf.Max(maxH, h);
+            minS = Mathf.Min(minS, s); maxS = Mathf.Max(maxS, s);
+            minD = Mathf.Min(minD, d); maxD = Mathf.Max(maxD, d);
+        }
+        float H = maxH - minH, W = maxS - minS;
+        if (H < 0.0001f) return null;
+        float hipH = minH + hipFrac * H;
+        float neckH = minH + neckFrac * H;
+        float midD = (minD + maxD) * 0.5f;
+
+        // Hueco entre las piernas: el mayor salto lateral entre vértices bajos
+        List<float> legS = new List<float>();
+        foreach (Vector3 p in v3) if (Vector3.Dot(p, up) < hipH - 0.04f * H) legS.Add(Vector3.Dot(p, right));
+        if (legS.Count < 8) return null;
+        legS.Sort();
+        float lo = legS[0], hi = legS[legS.Count - 1];
+        float gap = 0f, split = 0f;
+        for (int i = 1; i < legS.Count; i++)
+        {
+            float a = legS[i - 1], b = legS[i];
+            float mid = (a + b) * 0.5f;
+            if (mid < lo + (hi - lo) * 0.25f || mid > lo + (hi - lo) * 0.75f) continue;
+            if (b - a > gap) { gap = b - a; split = mid; }
+        }
+        bool legs = gap > W * 0.03f;
+        if (!legs) return null;
+
+        // Clasificamos cada triángulo por su centro
+        const int TORSO = 0, LEGL = 1, LEGR = 2, ARML = 3, ARMR = 4, HEAD = 5;
+        List<int>[] parts = new List<int>[6];
+        for (int i = 0; i < 6; i++) parts[i] = new List<int>();
+        for (int t = 0; t < tris.Length; t += 3)
+        {
+            Vector3 c = (v3[tris[t]] + v3[tris[t + 1]] + v3[tris[t + 2]]) / 3f;
+            float h = Vector3.Dot(c, up), s = Vector3.Dot(c, right);
+            int part = TORSO;
+            if (h < hipH) part = s < split ? LEGL : LEGR;
+            else if (h > neckH) part = HEAD;
+            else if (arms && s < lo - W * 0.015f) part = ARML;
+            else if (arms && s > hi + W * 0.015f) part = ARMR;
+            parts[part].Add(tris[t]); parts[part].Add(tris[t + 1]); parts[part].Add(tris[t + 2]);
+        }
+        // Una pierna con muy poco no es una pierna
+        if (parts[LEGL].Count < 18 || parts[LEGR].Count < 18) return null;
+
+        LimbRig rig = root.AddComponent<LimbRig>();
+        rig.isPlayer = arms;
+        rig.rightAxis = right;
+        rig.fwdAxis = fwd;
+        Material[] mats = mr.sharedMaterials;
+        UnityEngine.Rendering.ShadowCastingMode shadows = mr.shadowCastingMode;
+
+        Transform Make(string name, List<int> idx, Vector3 pivot)
+        {
+            if (idx.Count == 0) return null;
+            Dictionary<int, int> map = new Dictionary<int, int>();
+            List<Vector3> pv = new List<Vector3>(); List<Vector3> pn = new List<Vector3>();
+            List<Vector2> pu = new List<Vector2>(); List<Color> pc = new List<Color>();
+            int[] nt = new int[idx.Count];
+            for (int i = 0; i < idx.Count; i++)
+            {
+                int o = idx[i];
+                if (!map.TryGetValue(o, out int n))
+                {
+                    n = pv.Count; map[o] = n;
+                    pv.Add(v3[o] - pivot);
+                    if (nrm.Length == v3.Length) pn.Add(nrm[o]);
+                    if (uv.Length == v3.Length) pu.Add(uv[o]);
+                    if (col.Length == v3.Length) pc.Add(col[o]);
+                }
+                nt[i] = n;
+            }
+            Mesh m = new Mesh { name = name };
+            if (pv.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            m.SetVertices(pv);
+            if (pn.Count == pv.Count) m.SetNormals(pn);
+            if (pu.Count == pv.Count) m.SetUVs(0, pu);
+            if (pc.Count == pv.Count) m.SetColors(pc);
+            m.SetTriangles(nt, 0);
+            if (pn.Count != pv.Count) m.RecalculateNormals();
+            m.RecalculateBounds();
+
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(mt, false);
+            go.transform.localPosition = pivot;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+            go.layer = mt.gameObject.layer;
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            MeshRenderer r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = mats;
+            r.shadowCastingMode = shadows;
+            r.receiveShadows = mr.receiveShadows;
+            return go.transform;
+        }
+
+        Vector3 P(float s, float h, float d) => right * s + up * h + fwd * d;
+
+        // Bisagras: caderas arriba de cada pierna, hombros en el borde interior de cada brazo, cuello
+        float legLc = (lo + split) * 0.5f, legRc = (split + hi) * 0.5f;
+        rig.torso = Make("Tronco", parts[TORSO], Vector3.zero);
+        rig.legL = Make("PiernaI", parts[LEGL], P(legLc, hipH, midD));
+        rig.legR = Make("PiernaD", parts[LEGR], P(legRc, hipH, midD));
+        rig.head = Make("Cabeza", parts[HEAD], P((minS + maxS) * 0.5f, neckH, midD));
+        float shoulderH = minH + (hipFrac + (neckFrac - hipFrac) * 0.85f) * H;
+        if (parts[ARML].Count >= 12) rig.armL = Make("BrazoI", parts[ARML], P(lo, shoulderH, midD));
+        if (parts[ARMR].Count >= 12) rig.armR = Make("BrazoD", parts[ARMR], P(hi, shoulderH, midD));
+        rig.Head = rig.head;
+
+        // Fuera la pieza única (destruida, no desactivada: así nadie la vuelve a encender)
+        Object.DestroyImmediate(mr);
+        Object.DestroyImmediate(mf);
+
+        rig.lastPos = root.transform.position;
+        rig.seed = Random.value * 10f;
+        if (!arms) { rig.swingLegs = 26f; }
+        return rig;
+    }
+
+    // ---------- Acciones ----------
+
+    public void Strike(Vector3 worldDir)
+    {
+        strike = 1f;
+        // Pega con el brazo del lado hacia el que golpea (o con el que tenga)
+        float side = Vector3.Dot(worldDir, transform.right);
+        strikeSide = armR == null ? -1f : armL == null ? 1f : (side >= 0f ? 1f : -1f);
+    }
+
+    public void Cheer() => cheer = 1f;
+    public void Flinch() => flinch = 1f;
+
+    // ---------- Animación ----------
+
+    void LateUpdate()
+    {
+        float dt = Time.deltaTime;
+        if (dt <= 0f) return;
+
+        Vector3 delta = transform.position - lastPos;
+        float vy = delta.y / dt;
+        delta.y = 0f;
+        float dist = delta.magnitude;
+        lastPos = transform.position;
+        bool moving = dist / dt > 0.2f && dist < gridSize * 0.9f;
+        bool reduce = GameSettings.ReduceMotion;
+
+        if (moving)
+        {
+            float before = phase;
+            phase += dist / gridSize * Mathf.PI;
+            // A cada casilla cambia la pierna que va delante
+            if (Mathf.Floor(phase / Mathf.PI) != Mathf.Floor(before / Mathf.PI))
+            {
+                stepSign = -stepSign;
+                // Polvillo a cada pisada de Torrento
+                if (isPlayer && GameSettings.AmbientEffects) GameFeel.Dust(transform.position - Vector3.up * 0.45f, new Color(0.8f, 0.76f, 0.68f), 2);
+            }
+            amp = Mathf.MoveTowards(amp, 1f, dt * 10f);
+            idleTime = 0f;
+        }
+        else
+        {
+            amp = Mathf.MoveTowards(amp, 0f, dt * 6f);
+            idleTime += dt;
+        }
+        if (reduce) amp *= 0.5f;
+
+        float swing = Mathf.Sin(phase) * stepSign * amp;
+        float t = Time.time + seed;
+
+        // Golpecito con el pie si lleva un rato quieto (solo Torrento)
+        if (isPlayer && !moving && idleTime > 3f)
+        {
+            tapTimer -= dt;
+            if (tapTimer <= 0f) { tap = 1f; tapTimer = Random.Range(3f, 6f); }
+        }
+        tap = Mathf.MoveTowards(tap, 0f, dt * 1.6f);
+        float tapAngle = tap > 0f ? Mathf.Abs(Mathf.Sin(tap * Mathf.PI * 3f)) * -14f : 0f;
+
+        strike = Mathf.MoveTowards(strike, 0f, dt * 4.5f);
+        cheer = Mathf.MoveTowards(cheer, 0f, dt * 0.45f);
+        flinch = Mathf.MoveTowards(flinch, 0f, dt * 3f);
+
+        // Cayendo al vacío: pataleo y brazos al cielo
+        bool falling = vy < -2.5f;
+        float flail = falling ? 1f : 0f;
+
+        // Piernas
+        float legA = swing * swingLegs;
+        float legFlail = flail * Mathf.Sin(t * 22f) * 35f;
+        SetRot(legL, -legA + legFlail, 0f);
+        SetRot(legR, legA - legFlail + tapAngle, 0f);
+
+        // Brazos: a contrapié de la pierna de su lado, más puñetazo, celebración y susto
+        float idleSway = Mathf.Sin(t * 1.8f) * 3f * (1f - amp);
+        float cheerK = Mathf.Clamp01(cheer * 3f);
+        float cheerWave = cheerK * Mathf.Sin(t * 14f) * 12f;
+        float punch = Mathf.Sin(Mathf.Clamp01(1f - strike) * Mathf.PI) * (strike > 0f ? 1f : 0f);
+        for (int i = 0; i < 2; i++)
+        {
+            Transform arm = i == 0 ? armL : armR;
+            if (arm == null) continue;
+            float sideSign = i == 0 ? -1f : 1f;
+            float pitch = (i == 0 ? legA : -legA) * (swingArms / swingLegs) + idleSway;
+            float roll = 0f;
+            if (strikeSide == sideSign && strike > 0f) pitch += -punch * 85f;
+            roll += sideSign * (cheerK * 150f + cheerWave + flinch * 35f + flail * (110f + Mathf.Sin(t * 18f + i) * 25f));
+            SetRot(arm, pitch, roll);
+        }
+
+        // Cabeza: rebota con retraso, asiente al pegar y mira al cielo al celebrar
+        headLag = Mathf.Lerp(headLag, Mathf.Abs(swing), 1f - Mathf.Exp(-10f * dt));
+        if (head != null)
+        {
+            float nod = -headLag * 5f + Mathf.Sin(t * 2.2f) * 1.5f * (1f - amp) + strike * 8f - cheerK * 12f + flinch * 10f;
+            float tilt = swing * 4f;
+            SetRot(head, nod, tilt);
+        }
+        // El tronco se retuerce un pelín al andar
+        if (torso != null) torso.localRotation = Quaternion.AngleAxis(swing * 4f, Vector3.Cross(rightAxis, fwdAxis));
+    }
+
+    // pitch: giro adelante/atrás (eje lateral); roll: giro hacia los lados (eje frontal)
+    private void SetRot(Transform tr, float pitch, float roll)
+    {
+        if (tr == null) return;
+        tr.localRotation = Quaternion.AngleAxis(pitch, rightAxis) * Quaternion.AngleAxis(roll, fwdAxis);
+    }
+}

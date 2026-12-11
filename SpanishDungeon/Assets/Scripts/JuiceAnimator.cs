@@ -47,6 +47,7 @@ public class JuiceAnimator : MonoBehaviour
         flashColor = c;
         flash = amount;
         Punch(0.9f);
+        if (TryGetComponent(out LimbRig rig)) rig.Flinch();
     }
 
     void Start()
@@ -54,6 +55,7 @@ public class JuiceAnimator : MonoBehaviour
         foreach (Transform child in transform)
         {
             if (child.GetComponentInChildren<Renderer>() == null) continue;
+            if (child.name == "Sombrero") continue;
             visuals.Add(new Visual { t = child, pos = child.localPosition, scale = child.localScale, rot = child.localRotation });
         }
         lastPos = transform.position;
@@ -74,6 +76,7 @@ public class JuiceAnimator : MonoBehaviour
     {
         lunge = worldDir.normalized * amount;
         Punch(-0.6f);
+        if (amount >= 0.3f && TryGetComponent(out LimbRig rig)) rig.Strike(worldDir);
     }
 
     void LateUpdate()
