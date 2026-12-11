@@ -20,6 +20,7 @@ public class LimbRig : MonoBehaviour
     private float cheer, flinch;
     private float idleTime, tapTimer = 4f, tap;
     private float headLag;
+    private float zzzTimer;
     private float seed;
     private bool isPlayer;
     private float swingLegs = 32f, swingArms = 38f;
@@ -239,6 +240,19 @@ public class LimbRig : MonoBehaviour
             if (tapTimer <= 0f) { tap = 1f; tapTimer = Random.Range(3f, 6f); }
         }
         tap = Mathf.MoveTowards(tap, 0f, dt * 1.6f);
+        // Si lo dejas mucho rato quieto, se queda frito
+        bool asleep = isPlayer && idleTime > 12f && !PlayerStats.GameEnded;
+        if (asleep)
+        {
+            zzzTimer -= dt;
+            if (zzzTimer <= 0f)
+            {
+                zzzTimer = 1.4f;
+                Vector3 hp = head != null ? head.position : transform.position + Vector3.up;
+                GameFeel.FloatingText(hp + Vector3.up * 0.5f + transform.right * 0.2f, "z", new Color(0.75f, 0.85f, 1f), 2.5f);
+            }
+        }
+        float sleepK = asleep ? Mathf.Clamp01((idleTime - 12f) * 1.5f) : 0f;
         float tapAngle = tap > 0f ? Mathf.Abs(Mathf.Sin(tap * Mathf.PI * 3f)) * -14f : 0f;
 
         strike = Mathf.MoveTowards(strike, 0f, dt * 4.5f);
@@ -276,7 +290,8 @@ public class LimbRig : MonoBehaviour
         headLag = Mathf.Lerp(headLag, Mathf.Abs(swing), 1f - Mathf.Exp(-10f * dt));
         if (head != null)
         {
-            float nod = -headLag * 5f + Mathf.Sin(t * 2.2f) * 1.5f * (1f - amp) + strike * 8f - cheerK * 12f + flinch * 10f;
+            float nod = -headLag * 5f + Mathf.Sin(t * 2.2f) * 1.5f * (1f - amp) + strike * 8f - cheerK * 12f + flinch * 10f
+                        + sleepK * (22f + Mathf.Sin(t * 1.3f) * 4f);
             float tilt = swing * 4f;
             SetRot(head, nod, tilt);
         }
