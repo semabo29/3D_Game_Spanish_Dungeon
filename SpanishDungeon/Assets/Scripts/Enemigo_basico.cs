@@ -13,6 +13,7 @@ public class Enemigo_basico : MonoBehaviour
     private Quaternion targetRotation;
     private bool isMoving = false;
     private float waitTimer = 0f;
+    private bool alerted;   // ya ha visto a Torrento
 
     [Header("Sonidos")]
     [SerializeField] private AudioClip attackSound;
@@ -58,8 +59,25 @@ public class Enemigo_basico : MonoBehaviour
             float gridDistX = Mathf.Abs(player.transform.position.x - transform.position.x) / gridSize;
             float gridDistZ = Mathf.Abs(player.transform.position.z - transform.position.z) / gridSize;
 
+            bool inRange = gridDistX <= chaseRange && gridDistZ <= chaseRange;
+            // ¡Te ha visto!: exclamación y un instante de sorpresa antes de ir a por ti
+            if (inRange && !alerted && !MapGenerator.InputLocked)
+            {
+                alerted = true;
+                FxKit.Alert(transform, true);
+                if (TryGetComponent(out JuiceAnimator ja)) ja.Punch(-0.9f);
+                isMoving = false;
+                waitTimer = 0.35f;
+                return;
+            }
+            // Le has dado esquinazo
+            if (!inRange && alerted)
+            {
+                alerted = false;
+                FxKit.Alert(transform, false);
+            }
             // Si está dentro del rango de persecución
-            if (gridDistX <= chaseRange && gridDistZ <= chaseRange)
+            if (inRange)
             {
                 Vector3 bestDir = Vector3.zero;
                 float minDistance = float.MaxValue;

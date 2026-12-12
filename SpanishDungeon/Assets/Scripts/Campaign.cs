@@ -193,6 +193,11 @@ public static class Campaign
         return Completed(w, l - 1);
     }
 
+    // Medalla Induráin: un tiempo secreto aún más exigente que las 3 estrellas (se revela al sacarlas)
+    public static float IndurainTime(Level lv) => Mathf.Max(1f, Mathf.Round(lv.par3 * 0.8f * 2f) / 2f);
+    public static bool HasIndurain(int w, int l) => PlayerPrefs.GetInt(Key(w, l) + "_indurain", 0) == 1;
+    public static void SaveIndurain(int w, int l) { PlayerPrefs.SetInt(Key(w, l) + "_indurain", 1); PlayerPrefs.Save(); }
+
     // Jamones de bellota escondidos (uno por nivel normal)
     public static bool HasJamon(int w, int l) => PlayerPrefs.GetInt(Key(w, l) + "_jamon", 0) == 1;
     public static void SaveJamon(int w, int l) { PlayerPrefs.SetInt(Key(w, l) + "_jamon", 1); PlayerPrefs.Save(); }

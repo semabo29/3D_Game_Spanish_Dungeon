@@ -294,6 +294,7 @@ public class WorldMap : MonoBehaviour
         float best = Campaign.BestTime(world, level);
         lvInfo.text = unlocked
             ? "Récord: " + Campaign.FormatTime(best) + "     ·     <color=#FFD21A>3 estrellas</color> " + Campaign.FormatTime(lv.par3) + "   <color=#FFD21A>2 estrellas</color> " + Campaign.FormatTime(lv.par2)
+              + (Campaign.HasIndurain(world, level) ? "   <color=#7FE0FF>· Medalla Induráin</color>" : Campaign.Stars(world, level) == 3 ? "   <color=#7FE0FF>· Induráin " + Campaign.FormatTime(Campaign.IndurainTime(lv)) + "</color>" : "")
               + (lv.IsBoss ? "" : Campaign.HasJamon(world, level) ? "\n<color=#FFB25A>Jamón de bellota conseguido</color>" : "\n<color=#999999>Jamón de bellota: escondido en el nivel</color>")
             : "";
         playButton.interactable = unlocked;

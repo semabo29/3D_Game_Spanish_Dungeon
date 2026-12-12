@@ -43,6 +43,7 @@ public static class Achievements
         new Def("vuelta",    "La Vuelta a España",            "Derrota a los seis jefes de La Vuelta."),
         new Def("bellota",   "Cinco Jotas",                   "Encuentra tu primer jamón de bellota escondido."),
         new Def("dehesa",    "Toda la dehesa",                "Consigue todos los jamones de bellota de La Vuelta."),
+        new Def("indurain",  "Como Induráin",                 "Bate el tiempo secreto de un nivel y gana la Medalla Induráin."),
         new Def("todo",      "Spanish Dungeon al completo",   "Desbloquea todos los demás logros."),
     };
 
@@ -127,6 +128,7 @@ public static class Achievements
     public static void OnPigeon() { if (AddCounter("palomas") >= 20) Unlock("palomas"); }
     public static void OnJamon() => Unlock("pata");
     public static void OnJamonBellota(int got, int max) { Unlock("bellota"); if (got >= max) Unlock("dehesa"); }
+    public static void OnIndurain() => Unlock("indurain");
     public static void OnCat() { if (AddCounter("gatos") >= 10) Unlock("gatos"); }
     public static void OnRoomCleared() { if (RunStats.RoomsCleared >= 5) Unlock("escoba"); }
     public static void OnSeagullTheft() => Unlock("gaviota");

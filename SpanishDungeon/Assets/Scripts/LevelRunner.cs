@@ -24,6 +24,7 @@ public class LevelRunner : MonoBehaviour
     public bool GotJamon { get; private set; }
     private TextMeshProUGUI jamonText;
     private bool hasGhost, ghostAnnounced;
+    private bool medal, newMedal;
 
     public void TakeJamon()
     {
@@ -143,6 +144,9 @@ public class LevelRunner : MonoBehaviour
         int stars = Campaign.StarsFor(lv, time);
         int before = Campaign.Stars(w, l);
         bool record = Campaign.Save(w, l, time, stars);
+        medal = time <= Campaign.IndurainTime(lv);
+        newMedal = medal && !Campaign.HasIndurain(w, l);
+        if (medal) Campaign.SaveIndurain(w, l);
         if (record) { Ghost.Record(time + 0.05f); Ghost.SaveRecording(w, l); }
         bool newJamon = GotJamon && !Campaign.HasJamon(w, l);
         if (GotJamon) Campaign.SaveJamon(w, l);
@@ -192,7 +196,10 @@ public class LevelRunner : MonoBehaviour
             bool has = Campaign.HasJamon(Campaign.WorldIndex, Campaign.LevelIndex);
             UiKit.Text("Jamon", card, GotJamon ? "+ ¡JAMÓN DE BELLOTA!" : has ? "Jamón de bellota: ya era tuyo" : "Jamón de bellota: sigue escondido...", new Vector2(0f, -196f), 24f, GotJamon ? new Color(1f, 0.75f, 0.35f) : new Color(1f, 1f, 1f, 0.5f), FontStyles.Bold, 800f);
         }
-        UiKit.Text("Objetivos", card, "<color=#FFD21A>3 estrellas</color> " + Campaign.FormatTime(lv.par3) + "   ·   <color=#FFD21A>2 estrellas</color> " + Campaign.FormatTime(lv.par2) + "   ·   <color=#FFD21A>1</color> llegar a la meta",
+        // Con las 3 estrellas se desvela el reto secreto
+        bool showMedal = stars == 3 || Campaign.HasIndurain(Campaign.WorldIndex, Campaign.LevelIndex);
+        UiKit.Text("Objetivos", card, (showMedal ? "<color=#7FE0FF>Medalla Induráin</color> " + Campaign.FormatTime(Campaign.IndurainTime(lv)) + "   ·   " : "")
+            + "<color=#FFD21A>3 estrellas</color> " + Campaign.FormatTime(lv.par3) + "   ·   <color=#FFD21A>2 estrellas</color> " + Campaign.FormatTime(lv.par2) + (showMedal ? "" : "   ·   <color=#FFD21A>1</color> llegar a la meta"),
             new Vector2(0f, -158f), 24f, new Color(1f, 1f, 1f, 0.6f), FontStyles.Normal);
 
         // Botones
@@ -251,6 +258,27 @@ public class LevelRunner : MonoBehaviour
             else Sfx.Play(SfxType.Blip, 0.4f, 0.5f, true);
         }
         if (record) Sfx.Play(SfxType.Achievement, 0.8f, 1.2f, true);
+
+        // Medalla Induráin: un rombo azul que cae girando junto a las estrellas
+        if (medal)
+        {
+            yield return new WaitForSecondsRealtime(0.3f);
+            Image m = UiKit.Panel("Medalla", card, new Vector2(330f, 80f), new Vector2(96f, 96f), new Color(0.35f, 0.75f, 1f), new Color(1f, 1f, 1f));
+            UiKit.Panel("MedallaDentro", m.rectTransform, Vector2.zero, new Vector2(60f, 60f), new Color(1f, 0.85f, 0.3f));
+            TextMeshProUGUI mt = UiKit.Text("MedallaTxt", card, newMedal ? "¡MEDALLA\nINDURÁIN!" : "MEDALLA\nINDURÁIN", new Vector2(330f, -10f), 22f, new Color(0.6f, 0.9f, 1f), FontStyles.Bold, 220f);
+            Sfx.Play(SfxType.Achievement, 0.9f, 1.5f, true);
+            RectTransform mr = m.rectTransform;
+            for (float t = 0f; t < 0.5f; t += Time.unscaledDeltaTime)
+            {
+                float k = t / 0.5f;
+                mr.localScale = Vector3.one * (k < 0.6f ? k / 0.6f * 1.3f : Mathf.Lerp(1.3f, 1f, (k - 0.6f) / 0.4f));
+                mr.localRotation = Quaternion.Euler(0f, 0f, 45f + (1f - k) * 360f);
+                yield return null;
+            }
+            mr.localScale = Vector3.one;
+            mr.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            if (newMedal) Achievements.OnIndurain();
+        }
 
         // Brillo continuo en el título
         while (titleT != null)

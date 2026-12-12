@@ -97,6 +97,39 @@ public static class FxKit
         }
     }
 
+    // "!" cuando un enemigo te ve, "?" cuando te pierde
+    private static Mesh AlertMesh(bool seen) => Cached(seen ? "alerta" : "duda", () =>
+    {
+        VoxelModel v = new VoxelModel { jitter = 0f };
+        if (seen)
+        {
+            Color r = VoxelModel.Glow(new Color(1f, 0.22f, 0.18f));
+            v.Box(-1, 3, 0, 1, 9, 0, r);
+            v.Box(-1, 0, 0, 1, 1, 0, r);
+        }
+        else
+        {
+            Color y = VoxelModel.Glow(new Color(1f, 0.85f, 0.3f));
+            v.Box(-2, 8, 0, 2, 9, 0, y); v.Box(2, 5, 0, 3, 8, 0, y); v.Box(-3, 7, 0, -2, 8, 0, y);
+            v.Box(0, 4, 0, 1, 5, 0, y); v.Box(-1, 3, 0, 0, 3, 0, y);
+            v.Box(-1, 0, 0, 0, 1, 0, y);
+        }
+        return v.ToMesh(0.045f, true);
+    });
+
+    public static void Alert(Transform target, bool seen)
+    {
+        if (target == null) return;
+        FxBit b = Spawn(AlertMesh(seen), target.position + Vector3.up * 1.05f, seen ? 0.7f : 0.9f);
+        b.billboard = true;
+        b.pop = !seen;
+        b.follow = target;
+        b.followOffset = Vector3.up * 1.05f;
+        b.bounce = seen;
+        b.size = 1.1f;
+        b.velocity = seen ? Vector3.zero : Vector3.up * 0.3f;
+    }
+
     // Estrellitas dando vueltas sobre la cabeza
     public static void Dizzy(Transform target, float height, float duration = 1.2f)
     {
@@ -127,6 +160,9 @@ public class FxBit : MonoBehaviour
     public bool billboard;
     public bool pop;             // crece de golpe al nacer
     public Vector3 velocity;
+    public Transform follow;     // va pegada a alguien
+    public Vector3 followOffset;
+    public bool bounce;          // aparece con un botecito y se queda
 
     private float t;
     private float roll;
@@ -153,11 +189,13 @@ public class FxBit : MonoBehaviour
         float k = t / life;
         if (k >= 1f) { Destroy(gameObject); return; }
 
-        transform.position += velocity * dt;
+        if (follow != null) { followOffset += velocity * dt; transform.position = follow.position + followOffset; }
+        else transform.position += velocity * dt;
         velocity *= Mathf.Exp(-drag * dt);
         roll += spinZ * dt;
 
-        float s = pop ? (k < 0.25f ? Mathf.Lerp(0.2f, 1.25f, k / 0.25f) : Mathf.Lerp(1.25f, 0f, (k - 0.25f) / 0.75f))
+        float s = bounce ? (k < 0.2f ? Mathf.Sin(k / 0.2f * Mathf.PI * 0.75f) * 1.35f : k < 0.8f ? 1f : 1f - (k - 0.8f) / 0.2f) :
+                  pop ? (k < 0.25f ? Mathf.Lerp(0.2f, 1.25f, k / 0.25f) : Mathf.Lerp(1.25f, 0f, (k - 0.25f) / 0.75f))
                       : (k < 0.7f ? 1f : 1f - (k - 0.7f) / 0.3f);
         transform.localScale = Vector3.one * size * Mathf.Max(0f, s);
 
