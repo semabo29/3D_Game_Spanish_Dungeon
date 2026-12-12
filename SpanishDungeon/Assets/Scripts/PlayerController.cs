@@ -234,6 +234,9 @@ public class PlayerController : MonoBehaviour
                 {
                     lastWallBump = Time.time;
                     animator.Lunge(direction, 0.12f);
+                    // ¡Coscorrón!
+                    FxKit.Impact(transform.position + direction * 0.4f - Vector3.up * 0.1f, new Color(0.95f, 0.95f, 1f), 0.4f);
+                    Sfx.Play(SfxType.Land, 0.35f, 1.4f);
                 }
                 return;
             }

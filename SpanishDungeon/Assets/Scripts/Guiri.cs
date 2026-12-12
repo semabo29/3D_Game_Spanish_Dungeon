@@ -14,6 +14,7 @@ public class Guiri : MonoBehaviour
     private Quaternion targetRotation;
     private bool isMoving = false;
     private float waitTimer = 0f;
+    private float selfieTimer = 0f;   // de vez en cuando se para a hacerse un selfie
     
     private Vector3 dirA;        
     private Vector3 dirB;         
@@ -30,8 +31,15 @@ public class Guiri : MonoBehaviour
 
     void Update()
     {
+        if (selfieTimer <= 0f) selfieTimer = Random.Range(6f, 12f);
         if (!isMoving)
         {
+            selfieTimer -= Time.deltaTime;
+            if (selfieTimer <= 0f && !MapGenerator.InputLocked)
+            {
+                Selfie();
+                waitTimer += 0.9f;
+            }
             waitTimer -= Time.deltaTime;
             if (waitTimer <= 0f)
             {
@@ -56,6 +64,20 @@ public class Guiri : MonoBehaviour
         }
 
         CheckPlayerCollision();
+    }
+
+    // ¡Flash! Un selfie con Torrento de fondo
+    private void Selfie()
+    {
+        Vector3 cam = transform.position + Vector3.up * 0.75f + transform.forward * 0.25f;
+        FxKit.Impact(cam - Vector3.up * 0.5f, new Color(1f, 1f, 0.95f), 0.55f);
+        FxKit.Sparkle(cam, Color.white, 3, 0.15f);
+        if (Random.value < 0.4f)
+        {
+            string[] lines = { "¡Selfie!", "So typical!", "¡Olé, olé!", "#Spain", "¡Paella!" };
+            GameFeel.FloatingText(transform.position + Vector3.up * 1.2f, lines[Random.Range(0, lines.Length)], new Color(1f, 0.95f, 0.7f), 3f);
+        }
+        if (TryGetComponent(out JuiceAnimator ja)) ja.Punch(0.5f);
     }
 
     private void PrepareNextStep()
