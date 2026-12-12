@@ -23,6 +23,7 @@ public class LevelRunner : MonoBehaviour
     public bool Finished => finished;
     public bool GotJamon { get; private set; }
     private TextMeshProUGUI jamonText;
+    private bool hasGhost, ghostAnnounced;
 
     public void TakeJamon()
     {
@@ -42,6 +43,8 @@ public class LevelRunner : MonoBehaviour
     {
         Instance = this;
         BuildHud();
+        Ghost.ResetRecording();
+        hasGhost = Ghost.Spawn(Campaign.WorldIndex, Campaign.LevelIndex) != null;
     }
 
     void OnDestroy()
@@ -78,7 +81,16 @@ public class LevelRunner : MonoBehaviour
         if (finished) return;
         // El reloj corre mientras se puede jugar (no durante el montaje de la sala ni en pausa)
         running = !MapGenerator.InputLocked && !PlayerStats.GameEnded && Time.timeScale > 0f;
-        if (running) time += Time.deltaTime;
+        if (running)
+        {
+            time += Time.deltaTime;
+            Ghost.Record(time);
+            if (hasGhost && !ghostAnnounced && time > 0.5f)
+            {
+                ghostAnnounced = true;
+                if (GameHUD.Instance != null) GameHUD.Instance.ShowToast("El alma de tu récord corre contigo: ¡gánale!", new Color(0.75f, 0.9f, 1f), 1.8f);
+            }
+        }
         // Reintento rápido para ir a por las 3 estrellas
         if (running && Input.GetKeyDown(KeyCode.R) && !SceneFader.Busy)
         {
@@ -131,6 +143,7 @@ public class LevelRunner : MonoBehaviour
         int stars = Campaign.StarsFor(lv, time);
         int before = Campaign.Stars(w, l);
         bool record = Campaign.Save(w, l, time, stars);
+        if (record) { Ghost.Record(time + 0.05f); Ghost.SaveRecording(w, l); }
         bool newJamon = GotJamon && !Campaign.HasJamon(w, l);
         if (GotJamon) Campaign.SaveJamon(w, l);
         if (newJamon) Achievements.OnJamonBellota(Campaign.TotalJamones(), Campaign.MaxJamones());

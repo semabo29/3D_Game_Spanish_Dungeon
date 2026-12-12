@@ -36,7 +36,11 @@ public class GameFeel : MonoBehaviour
         float scale = GameSettings.ShakeScale;
         if (scale <= 0f) return;
         CameraController cam = CameraController.Instance;
-        if (cam != null) cam.AddShake(intensity * scale, duration);
+        if (cam != null)
+        {
+            cam.AddShake(intensity * scale, duration);
+            cam.Punch(intensity * scale * 1.2f);
+        }
     }
 
     // ---------- Hitstop (congelación breve del tiempo) ----------

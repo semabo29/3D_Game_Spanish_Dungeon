@@ -10,6 +10,9 @@ public class Coin : MonoBehaviour
     private bool collected;
     private float popT;
     private float glint = 2f;
+    // Racha: monedas cogidas seguidas suenan cada vez más agudas
+    private static float lastPickup = -10f;
+    private static int streak;
 
     void Start()
     {
@@ -82,7 +85,9 @@ public class Coin : MonoBehaviour
             {
                 player.GetComponent<PlayerStats>().AddCoin();
                 GameFeel.FloatingText(transform.position, "+1", new Color(1f, 0.85f, 0.2f), 3f);
-                Sfx.Play(SfxType.Pickup, 0.35f, Random.Range(0.95f, 1.1f));
+                streak = Time.time - lastPickup < 0.9f ? streak + 1 : 0;
+                lastPickup = Time.time;
+                Sfx.Play(SfxType.Pickup, 0.35f, 1f + Mathf.Min(streak, 12) * 0.06f);
                 collected = true;
                 baseY = transform.position.y;
                 if (TryGetComponent(out Rigidbody rb)) Destroy(rb);
