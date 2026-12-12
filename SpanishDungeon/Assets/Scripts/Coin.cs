@@ -7,6 +7,9 @@ public class Coin : MonoBehaviour
 
     private float baseY;
     private float phase;
+    private bool collected;
+    private float popT;
+    private float glint = 2f;
 
     void Start()
     {
@@ -16,6 +19,32 @@ public class Coin : MonoBehaviour
 
     void Update()
     {
+        // Recogida: salta hacia arriba girando a toda pastilla y revienta en chispitas
+        if (collected)
+        {
+            popT += Time.deltaTime;
+            float k = popT / 0.32f;
+            transform.Rotate(0, 1400 * Time.deltaTime, 0);
+            Vector3 q = transform.position;
+            q.y = baseY + Mathf.Sin(Mathf.Min(k, 1f) * Mathf.PI * 0.5f) * 0.9f;
+            transform.position = q;
+            if (k >= 1f)
+            {
+                FxKit.Sparkle(transform.position, new Color(1f, 0.88f, 0.3f), 4, 0.15f);
+                Destroy(gameObject);
+            }
+            return;
+        }
+        // De vez en cuando un destello para que se vean
+        if (GameSettings.AmbientEffects)
+        {
+            glint -= Time.deltaTime;
+            if (glint <= 0f)
+            {
+                glint = Random.Range(2.5f, 6f);
+                FxKit.Sparkle(transform.position + new Vector3(Random.Range(-0.12f, 0.12f), Random.Range(0f, 0.2f), 0f), new Color(1f, 0.95f, 0.7f), 1, 0f);
+            }
+        }
         // Gira sobre sí misma y flota para destacar
         transform.Rotate(0, 120 * Time.deltaTime, 0);
         // Si el suelo se derrumba la moneda cae con él: entonces ya no flota
@@ -52,10 +81,12 @@ public class Coin : MonoBehaviour
             if (distanceX < 0.3f && distanceZ < 0.3f)
             {
                 player.GetComponent<PlayerStats>().AddCoin();
-                GameFeel.VoxelBurst(transform.position, new Color(1f, 0.82f, 0.15f), 6, 2.5f);
                 GameFeel.FloatingText(transform.position, "+1", new Color(1f, 0.85f, 0.2f), 3f);
                 Sfx.Play(SfxType.Pickup, 0.35f, Random.Range(0.95f, 1.1f));
-                Destroy(gameObject); 
+                collected = true;
+                baseY = transform.position.y;
+                if (TryGetComponent(out Rigidbody rb)) Destroy(rb);
+                foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
 
                 if (SonidoAgarrarMoneda != null)
                 {

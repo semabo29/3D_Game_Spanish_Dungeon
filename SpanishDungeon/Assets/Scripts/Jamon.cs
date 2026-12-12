@@ -92,6 +92,7 @@ public class Jamon : MonoBehaviour
         if (LevelRunner.Instance != null) LevelRunner.Instance.TakeJamon();
         GameFeel.VoxelBurst(transform.position, new Color(0.75f, 0.3f, 0.2f), 14, 3.5f);
         GameFeel.VoxelBurst(transform.position, new Color(1f, 0.85f, 0.3f), 10, 3f);
+        FxKit.Sparkle(transform.position, new Color(1f, 0.85f, 0.35f), 12, 0.5f);
         GameFeel.FloatingText(transform.position + Vector3.up * 0.4f, "¡JAMÓN DE BELLOTA!", new Color(1f, 0.8f, 0.35f), 4f);
         Sfx.Play(SfxType.Select, 0.8f, 1.3f);
         Sfx.Play(SfxType.Pickup, 0.6f, 0.8f);

@@ -148,6 +148,8 @@ public class PlayerStats : MonoBehaviour
         GameFeel.FloatingText(transform.position, "-1", new Color(1f, 0.25f, 0.25f), 5f);
         JuiceAnimator ja = GetComponent<JuiceAnimator>();
         if (ja != null) ja.Flash(new Color(1f, 0.2f, 0.2f));
+        FxKit.Impact(transform.position, new Color(1f, 0.35f, 0.3f), 0.8f);
+        FxKit.Dizzy(transform, 0.8f, 1.1f);
         if (GameHUD.Instance != null) GameHUD.Instance.FlashDamage();
 
         if (currentHealth <= 0 && powerUps != null && powerUps.ConsumeInsurance())

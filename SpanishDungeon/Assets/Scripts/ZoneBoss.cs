@@ -152,6 +152,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         {
             GameFeel.FloatingText(transform.position + Vector3.up * 0.8f, vulnerable ? "¡Ya va, ya va!" : "¡CLONK!", new Color(0.8f, 0.85f, 1f), 4f);
             Sfx.Play(SfxType.Land, 0.6f, 0.6f);
+            FxKit.Impact(transform.position + Vector3.up * 0.3f, new Color(0.8f, 0.85f, 1f), 0.6f);
             return;
         }
 
@@ -164,6 +165,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         GameFeel.Hitstop(0.08f);
         Sfx.Play(SfxType.Smash, 0.9f, 0.8f);
         GameFeel.VoxelBurst(transform.position, ColorOf(), 12, 4f);
+        FxKit.Impact(transform.position + Vector3.up * 0.3f, new Color(1f, 0.85f, 0.3f), 1.5f);
 
         if (hp <= 0) { Die(dir); return; }
         GameFeel.FloatingText(transform.position + Vector3.up, HitLine(), Color.white, 4.5f);

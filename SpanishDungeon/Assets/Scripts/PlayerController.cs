@@ -368,6 +368,7 @@ public class PlayerController : MonoBehaviour
         if (GameHUD.Instance != null) GameHUD.Instance.SetCombo(comboCount, comboWindow * Estampitas.ComboWindowMultiplier);
 
         GameFeel.VoxelBurst(pos, color, 5, 4.5f);
+        FxKit.Impact(pos, new Color(1f, 0.85f, 0.3f));
         GameFeel.Shake(0.12f, 0.15f);
         GameFeel.Hitstop(0.05f);
 

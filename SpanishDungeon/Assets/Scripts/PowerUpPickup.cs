@@ -96,6 +96,7 @@ public class PowerUpPickup : MonoBehaviour
             if (pu == null) pu = player.gameObject.AddComponent<PlayerPowerUps>();
             pu.Apply(type);
             GameFeel.VoxelBurst(transform.position + Vector3.up * 0.4f, TintOf(type), 12, 3f);
+            FxKit.Sparkle(transform.position + Vector3.up * 0.4f, Color.Lerp(TintOf(type), Color.white, 0.4f), 8, 0.4f);
             Destroy(gameObject);
         }
     }

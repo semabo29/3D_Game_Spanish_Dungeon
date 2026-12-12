@@ -207,6 +207,7 @@ public class Pedro : MonoBehaviour
         stats.TakeDamage();
 
         GameFeel.VoxelBurst(transform.position, new Color(0.12f, 0.14f, 0.25f), 10, 3.5f);
+        FxKit.Impact(transform.position + Vector3.up * 0.3f, new Color(1f, 0.85f, 0.3f), 1.3f);
         GameFeel.Shake(0.2f, 0.2f);
         GameFeel.Hitstop(0.08f);
 
