@@ -203,7 +203,7 @@ public class ModalMenu : MonoBehaviour
         {
             int index = i;
             RectTransform row = Rect("Row" + i, panel);
-            Place(row, new Vector2(0.5f, 1f), new Vector2(0f, -136f - i * 45f), new Vector2(1040f, 41f), new Vector2(0.5f, 1f));
+            Place(row, new Vector2(0.5f, 1f), new Vector2(0f, -134f - i * 42f), new Vector2(1040f, 38f), new Vector2(0.5f, 1f));
             Image rb = Img("Back", row, new Color(1f, 1f, 1f, 0.04f));
             Stretch(rb.rectTransform);
             rb.raycastTarget = true;

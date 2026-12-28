@@ -367,6 +367,8 @@ public class MapGenerator : MonoBehaviour
         }
 
         Backdrop.ApplyTheme(layout.room);
+        // El aire de la sala: ahí se ven los haces de luz
+        PostFx.SetVolume(new Vector3(-1f, -0.5f, layout.minZ - 1f), new Vector3(layout.lines, 3.6f, layout.maxZ + 1f));
         TintTiles(layout.room);
         RoomDressing.Dress(layout, transform, coinPrefab);
         RoomClearBonus.Create(transform);

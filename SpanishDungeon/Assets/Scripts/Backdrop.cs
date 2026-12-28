@@ -220,6 +220,12 @@ public class Backdrop : MonoBehaviour
             mainLight.shadowNormalBias = 0.25f;
         }
 
+        // Aire y color de la imagen: de noche, claro de luna suave y mandan las farolas
+        bool dusk = currentRoom == 6 || currentRoom == 9 || currentRoom == 12 || currentRoom == 13;
+        PostFx.SetMood(theme.night ? 0.03f : dusk ? 0.045f : 0.028f, 0.95f,
+            theme.night ? new Color(0.9f, 0.95f, 1.12f) : new Color(0.95f, 0.98f, 1.06f),
+            dusk ? new Color(1.05f, 1f, 0.94f) : new Color(1.02f, 1f, 0.97f));
+
         backLight.color = Color.Lerp(theme.light, Color.white, 0.3f);
         backLight.intensity = theme.night ? 0.45f : 0.95f;
 

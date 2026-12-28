@@ -19,6 +19,7 @@ public static class GameSettings
     private static bool ambientEffects = true;
     private static bool reduceMotion = false;
     private static int difficulty = 1;       // 0 = turista, 1 = normal, 2 = ibérico
+    private static int graphics = 0;         // 0 = automática, 1 = básica, 2 = media, 3 = alta
     private static int hat = 0;              // índice de Hats.All
 
     public static event Action Changed;
@@ -40,6 +41,10 @@ public static class GameSettings
         ambientEffects = PlayerPrefs.GetInt("SD_OPT_Ambient", 1) == 1;
         reduceMotion = PlayerPrefs.GetInt("SD_OPT_ReduceMotion", 0) == 1;
         difficulty = Mathf.Clamp(PlayerPrefs.GetInt("SD_OPT_Difficulty", 1), 0, 2);
+        graphics = Mathf.Clamp(PlayerPrefs.GetInt("SD_OPT_Graphics", 0), 0, 3);
+        // Para pruebas en la web: ?gfx=1..3 fija la calidad
+        string url = Application.absoluteURL ?? "";
+        for (int g = 1; g <= 3; g++) if (url.Contains("gfx=" + g)) graphics = g;
         hat = PlayerPrefs.GetInt("SD_OPT_Hat", 0);
         if (hat < 0 || hat >= Hats.All.Length || !Hats.IsUnlocked(hat)) hat = 0;
     }
@@ -67,6 +72,7 @@ public static class GameSettings
         PlayerPrefs.SetInt("SD_OPT_Ambient", ambientEffects ? 1 : 0);
         PlayerPrefs.SetInt("SD_OPT_ReduceMotion", reduceMotion ? 1 : 0);
         PlayerPrefs.SetInt("SD_OPT_Difficulty", difficulty);
+        PlayerPrefs.SetInt("SD_OPT_Graphics", graphics);
         PlayerPrefs.SetInt("SD_OPT_Hat", hat);
         PlayerPrefs.Save();
         Apply();
@@ -85,6 +91,8 @@ public static class GameSettings
     public static bool AmbientEffects { get { EnsureLoaded(); return ambientEffects; } }
     public static bool ReduceMotion { get { EnsureLoaded(); return reduceMotion; } }
     public static int Difficulty { get { EnsureLoaded(); return difficulty; } }
+    // 0 = automática, 1 = básica, 2 = media, 3 = alta
+    public static int Graphics { get { EnsureLoaded(); return graphics; } }
     public static int Hat { get { EnsureLoaded(); return hat; } }
 
     public static string DifficultyName(int d) => d == 0 ? "Turista" : d == 2 ? "Ibérico" : "Normal";
@@ -104,7 +112,7 @@ public static class GameSettings
     private enum Opt
     {
         Volume, Music, Soundtrack, Difficulty, Hat, HoldToMove, DangerMarkers, Shake, Flashes,
-        Hitstop, ReduceMotion, HudScale, ShowTimer, Ambient, Fullscreen
+        Hitstop, ReduceMotion, HudScale, ShowTimer, Ambient, Graphics, Fullscreen
     }
 
     private static readonly Opt[] Order = (Opt[])Enum.GetValues(typeof(Opt));
@@ -131,6 +139,7 @@ public static class GameSettings
             case Opt.HudScale: return "Tamaño de la interfaz";
             case Opt.ShowTimer: return "Mostrar cronómetro";
             case Opt.Ambient: return "Efectos ambientales";
+            case Opt.Graphics: return "Calidad gráfica";
             default: return "Pantalla completa";
         }
     }
@@ -157,6 +166,10 @@ public static class GameSettings
             case Opt.HudScale: return "Agranda los textos y los iconos del HUD.";
             case Opt.ShowTimer: return "Muestra el tiempo de la partida arriba del todo.";
             case Opt.Ambient: return "Confeti, polvo, hojas y luciérnagas del fondo.";
+            case Opt.Graphics: return Graphics == 0 ? "Automática: empieza en alta y baja sola si el juego va lento."
+                         : Graphics == 1 ? "Básica: sin efectos de luz. Para ordenadores modestos."
+                         : Graphics == 2 ? "Media: resplandor, halos, color y bordes suaves."
+                         : "Alta: además, haces de sol volumétricos y sombras de contacto.";
             default: return "Alterna entre ventana y pantalla completa.";
         }
     }
@@ -180,6 +193,7 @@ public static class GameSettings
             case Opt.HudScale: return (100 + hudScale * 25) + " %";
             case Opt.ShowTimer: return YesNo(showTimer);
             case Opt.Ambient: return YesNo(ambientEffects);
+            case Opt.Graphics: return graphics == 0 ? "Automática" : graphics == 1 ? "Básica" : graphics == 2 ? "Media" : "Alta";
             default: return YesNo(Screen.fullScreen);
         }
     }
@@ -208,6 +222,7 @@ public static class GameSettings
             case Opt.HudScale: hudScale = (hudScale + delta + 3) % 3; break;
             case Opt.ShowTimer: showTimer = !showTimer; break;
             case Opt.Ambient: ambientEffects = !ambientEffects; break;
+            case Opt.Graphics: graphics = (graphics + delta + 4) % 4; break;
             default: Screen.fullScreen = !Screen.fullScreen; break;
         }
         Save();

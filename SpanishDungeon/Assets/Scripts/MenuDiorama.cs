@@ -102,6 +102,10 @@ public class MenuDiorama : MonoBehaviour
         sun.shadows = LightShadows.Soft;
         sun.shadowStrength = mood == Mood.Night ? 0.5f : 0.75f;
         sun.transform.rotation = Quaternion.Euler(pitch, -35f, 0f);
+        PostFx.SetVolume(new Vector3(-8f, -0.5f, -8f), new Vector3(8f, 5f, 8f));
+        PostFx.SetMood(mood == Mood.Sunset ? 0.035f : 0.022f, 0.95f,
+            mood == Mood.Night ? new Color(0.9f, 0.95f, 1.12f) : new Color(0.95f, 0.98f, 1.06f),
+            mood == Mood.Sunset ? new Color(1.05f, 1f, 0.94f) : new Color(1.02f, 1f, 0.97f));
     }
 
     private void BuildSky()
