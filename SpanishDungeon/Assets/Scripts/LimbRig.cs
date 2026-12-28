@@ -14,6 +14,12 @@ public class LimbRig : MonoBehaviour
 
     private Transform legL, legR, armL, armR, head, torso;
     private Transform legBL, legBR;       // patas traseras (solo cuadrúpedos)
+    // Solo en los modelos esculpidos: rodillas, codos, corvejones, cola y mandíbula
+    private Transform shinL, shinR, shinBL, shinBR, foreL, foreR, tail, jaw;
+    // Modelo esculpido, con piezas propias en vez de una malla troceada
+    public bool Articulado { get; private set; }
+    // Del cuello a la frente, donde se encajan los sombreros
+    public float AltoCabeza { get; private set; }
     private bool quad;
     private Vector3 rightAxis, fwdAxis;   // ejes del personaje en el espacio del modelo
     private Vector3 lastPos;
@@ -35,6 +41,14 @@ public class LimbRig : MonoBehaviour
     public static LimbRig Build(GameObject root, bool arms, float hipFrac = 0.36f, float neckFrac = 0.72f, bool quadruped = false, float armOut = -1f)
     {
         if (root.GetComponent<LimbRig>() != null) return root.GetComponent<LimbRig>();
+
+        // Modelo esculpido: ya viene con sus piezas y articulaciones
+        foreach (MeshFilter f in root.GetComponentsInChildren<MeshFilter>())
+        {
+            if (f.sharedMesh == null) continue;
+            List<Escultura.Pieza> ps = Escultura.Piezas(f.sharedMesh.name);
+            if (ps != null) return Montar(root, f, ps);
+        }
 
         // La malla del personaje: la más grande de sus hijos
         MeshFilter mf = null;
@@ -240,6 +254,62 @@ public class LimbRig : MonoBehaviour
         return rig;
     }
 
+    // Esqueleto de un modelo esculpido: cada pieza cuelga de su articulación
+    private static LimbRig Montar(GameObject root, MeshFilter mf, List<Escultura.Pieza> ps)
+    {
+        MeshRenderer mr = mf.GetComponent<MeshRenderer>();
+        Transform mt = mf.transform;
+        LimbRig rig = root.AddComponent<LimbRig>();
+        rig.Articulado = true;
+        rig.rightAxis = Vector3.right;
+        rig.fwdAxis = Vector3.forward;
+        Dictionary<string, Transform> t = new Dictionary<string, Transform>();
+        Dictionary<string, Vector3> piv = new Dictionary<string, Vector3>();
+        foreach (Escultura.Pieza p in ps)
+        {
+            GameObject go = new GameObject(p.nombre);
+            bool hijo = !string.IsNullOrEmpty(p.padre) && t.ContainsKey(p.padre);
+            go.transform.SetParent(hijo ? t[p.padre] : mt, false);
+            go.transform.localPosition = hijo ? p.pivote - piv[p.padre] : p.pivote;
+            go.layer = mt.gameObject.layer;
+            go.AddComponent<MeshFilter>().sharedMesh = p.malla;
+            MeshRenderer r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = mr.sharedMaterials;
+            r.shadowCastingMode = mr.shadowCastingMode;
+            r.receiveShadows = mr.receiveShadows;
+            t[p.nombre] = go.transform;
+            piv[p.nombre] = p.pivote;
+            if (p.nombre == "Cabeza") rig.AltoCabeza = p.malla.bounds.max.y - 0.1f;
+        }
+        Transform G(string n) => t.TryGetValue(n, out Transform x) ? x : null;
+        rig.torso = G("Tronco"); rig.head = G("Cabeza"); rig.Head = rig.head;
+        rig.quad = t.ContainsKey("PataDI");
+        rig.legL = G(rig.quad ? "PataDI" : "PiernaI"); rig.legR = G(rig.quad ? "PataDD" : "PiernaD");
+        rig.legBL = G("PataTI"); rig.legBR = G("PataTD");
+        rig.shinL = G(rig.quad ? "CanaDI" : "EspinillaI"); rig.shinR = G(rig.quad ? "CanaDD" : "EspinillaD");
+        rig.shinBL = G("CanaTI"); rig.shinBR = G("CanaTD");
+        rig.armL = G("BrazoI"); rig.armR = G("BrazoD"); rig.foreL = G("AntebrazoI"); rig.foreR = G("AntebrazoD");
+        rig.tail = G("Cola"); rig.jaw = G("Mandibula");
+        rig.isPlayer = root.GetComponent<PlayerController>() != null;
+        rig.lastPos = root.transform.position;
+        rig.seed = Random.value * 10f;
+        rig.swingLegs = rig.quad ? 26f : 30f;
+        rig.swingArms = 34f;
+        Object.DestroyImmediate(mr);
+        Object.DestroyImmediate(mf);
+        return rig;
+    }
+
+    // Con articulaciones de verdad sobran los brincos y el contoneo de los muñecos de una pieza
+    public static void Suavizar(GameObject go, JuiceAnimator a)
+    {
+        if (!go.TryGetComponent(out LimbRig rig) || !rig.Articulado) return;
+        a.hopHeight *= 0.3f;
+        a.waddle *= 0.45f;
+        a.squashAmount *= 0.5f;
+        a.breathe *= 0.6f;
+    }
+
     // ---------- Acciones ----------
 
     public void Strike(Vector3 worldDir)
@@ -335,6 +405,19 @@ public class LimbRig : MonoBehaviour
         SetRot(legBL, legA - legFlail, 0f);
         SetRot(legBR, -legA + legFlail, 0f);
 
+        // Rodillas: la pierna que vuelve hacia delante se recoge; la que apoya va casi recta
+        if (Articulado)
+        {
+            float ciclo = Mathf.Cos(phase) * stepSign * amp;
+            float L = 6f * amp + Mathf.Max(0f, ciclo) * (quad ? 38f : 52f) + Mathf.Abs(legFlail), R = 6f * amp + Mathf.Max(0f, -ciclo) * (quad ? 38f : 52f) + Mathf.Abs(legFlail);
+            SetRot(shinL, L, 0f);
+            SetRot(shinR, R, 0f);
+            SetRot(shinBL, R, 0f);
+            SetRot(shinBR, L, 0f);
+            if (tail != null) tail.localRotation = Quaternion.Euler(Mathf.Sin(t * 2.1f) * 6f - amp * 14f, Mathf.Sin(t * 3.3f) * (12f + amp * 14f), 0f);
+            if (jaw != null) SetRot(jaw, Mathf.Max(cheer, charge * 0.6f, strike) * 26f, 0f);
+        }
+
         // Brazos: a contrapié de la pierna de su lado, más puñetazo, celebración y susto
         float idleSway = Mathf.Sin(t * 1.8f) * 3f * (1f - amp);
         float cheerK = Mathf.Clamp01(cheer * 3f);
@@ -350,6 +433,12 @@ public class LimbRig : MonoBehaviour
             if (strikeSide == sideSign && strike > 0f) pitch += -punch * 85f;
             roll += sideSign * (cheerK * 150f + cheerWave + flinch * 35f + flail * (110f + Mathf.Sin(t * 18f + i) * 25f));
             SetRot(arm, pitch, roll);
+            // Codos: algo doblados al andar, armados al pegar
+            if (Articulado)
+            {
+                bool pega = strikeSide == sideSign && strike > 0f;
+                SetRot(i == 0 ? foreL : foreR, -(8f + amp * 34f + flinch * 60f + flail * 25f) * (pega ? 1f - punch : 1f) - (pega ? (1f - punch) * 60f : 0f), 0f);
+            }
         }
 
         // Cabeza: rebota con retraso, asiente al pegar y mira al cielo al celebrar

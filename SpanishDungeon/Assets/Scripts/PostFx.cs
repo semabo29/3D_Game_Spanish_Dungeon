@@ -27,7 +27,7 @@ public class PostFx : MonoBehaviour
     private bool hasVolume;
 
     // Ambiente (lo pone Backdrop o el menú)
-    private float density = 0.05f, beams = 0.8f;
+    private float density = 0.05f, beams = 0.8f, exposure = 1.18f;
     private Color shadowTint = Color.white, lightTint = Color.white;
 
     private readonly Vector4[] lampPos = new Vector4[MaxLamps];
@@ -70,11 +70,11 @@ public class PostFx : MonoBehaviour
     }
 
     // Carácter de la luz: cuánto se ve el aire, lo marcados que van los haces y el tono de sombras y luces
-    public static void SetMood(float density, float beams, Color shadows, Color lights)
+    public static void SetMood(float density, float beams, Color shadows, Color lights, float exposure = 1.18f)
     {
         PostFx fx = Ensure();
         if (fx == null) return;
-        fx.density = density; fx.beams = beams; fx.shadowTint = shadows; fx.lightTint = lights;
+        fx.density = density; fx.beams = beams; fx.shadowTint = shadows; fx.lightTint = lights; fx.exposure = exposure;
     }
 
     // 0 básica, 1 media (sin haces ni oclusión), 2 alta
@@ -132,14 +132,14 @@ public class PostFx : MonoBehaviour
         if (lampScan <= 0f) { lampScan = 0.5f; ScanLights(); }
     }
 
-    // Si va a menos de 35 imágenes por segundo durante 3 s seguidos, baja un escalón
+    // Si va a menos de 42 imágenes por segundo durante 3 s seguidos, baja un escalón
     private void WatchSpeed()
     {
         if (GameSettings.Graphics != 0 || autoLevel == 0) return;
         float dt = Time.unscaledDeltaTime;
         if (dt > 0.25f || !Application.isFocused) { slowTime = 0f; warmUp = Mathf.Max(warmUp, 1f); return; }
         if (warmUp > 0f) { warmUp -= dt; return; }
-        slowTime = dt > 1f / 35f ? slowTime + dt : Mathf.Max(0f, slowTime - dt * 2f);
+        slowTime = dt > 1f / 42f ? slowTime + dt : Mathf.Max(0f, slowTime - dt * 2f);
         if (slowTime < 3f) return;
         autoLevel--;
         slowTime = 0f;
@@ -253,6 +253,7 @@ public class PostFx : MonoBehaviour
         mat.SetTexture("_VolTex", vol);
         mat.SetTexture("_BloomTex", b[0]);
         mat.SetVector("_Grade", new Vector4(0.22f, 1.14f, 1.04f, 0.2f));
+        mat.SetFloat("_Exposure", exposure);
         mat.SetVector("_ShadowTint", shadowTint);
         mat.SetVector("_LightTint", lightTint);
         RenderTexture ldr = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);

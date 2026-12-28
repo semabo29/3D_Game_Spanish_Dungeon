@@ -14,6 +14,8 @@ public class Coin : MonoBehaviour
     private static float lastPickup = -10f;
     private static int streak;
 
+    void Awake() => Escultura.Vestir(gameObject);
+
     void Start()
     {
         baseY = transform.position.y;

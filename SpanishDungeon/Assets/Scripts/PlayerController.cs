@@ -49,6 +49,7 @@ public class PlayerController : MonoBehaviour
     {
         Instance = this;
         // Trocea a Torrento en cabeza, tronco, brazos y piernas para animarlo de verdad
+        Escultura.Vestir(gameObject);
         LimbRig.Build(gameObject, true);
     }
 
@@ -67,6 +68,7 @@ public class PlayerController : MonoBehaviour
         animator.dustOnLand = true;
         animator.hopHeight = 0.2f;
         animator.waddle = 5f;
+        LimbRig.Suavizar(gameObject, animator);
 
         powerUps = GetComponent<PlayerPowerUps>();
         if (powerUps == null) powerUps = gameObject.AddComponent<PlayerPowerUps>();

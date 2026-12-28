@@ -108,7 +108,7 @@ public class GameFeel : MonoBehaviour
         cube.transform.position = position;
         cube.transform.rotation = Random.rotation;
         cube.transform.localScale = Vector3.one * size;
-        cube.AddComponent<MeshFilter>().sharedMesh = VoxelLib.Cube;
+        cube.AddComponent<MeshFilter>().sharedMesh = VoxelLib.Trozo;
         MeshRenderer r = cube.AddComponent<MeshRenderer>();
         r.sharedMaterial = VoxelLib.Lit;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -255,7 +255,7 @@ public class GameFeel : MonoBehaviour
         noise.strength = 1f;
 
         ParticleSystemRenderer pr = go.GetComponent<ParticleSystemRenderer>();
-        pr.sharedMaterial = VoxelLib.UnlitAlpha;
+        pr.sharedMaterial = VoxelLib.Particula;
 
         ps.Play();
         Destroy(go, 6f);

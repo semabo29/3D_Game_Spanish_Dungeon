@@ -363,6 +363,7 @@ public class MapGenerator : MonoBehaviour
         {
             if (!child.gameObject.activeSelf) continue;
             spawned.Add(child);
+            Escultura.Vestir(child.gameObject, layout.room);
             AddEnemyAnimator(child.gameObject);
         }
 
@@ -438,6 +439,7 @@ public class MapGenerator : MonoBehaviour
             a.waddle = 9f;
             a.dustOnLand = true;
             a.dustColor = new Color(0.8f, 0.7f, 0.5f);
+            LimbRig.Suavizar(go, a);
         }
         else if (go.GetComponent<Enemigo_basico>() != null || go.GetComponent<Guiri>() != null)
         {
@@ -446,19 +448,22 @@ public class MapGenerator : MonoBehaviour
             JuiceAnimator a = go.AddComponent<JuiceAnimator>();
             a.hopHeight = 0.18f;
             a.waddle = 10f;
+            LimbRig.Suavizar(go, a);
             // El guiri con su sombrero de paja; el carterista, con boina para disimular
             if (go.GetComponent<HatWearer>() == null)
             {
                 bool guiri = go.GetComponent<Guiri>() != null;
-                if (guiri || Random.value < 0.6f) go.AddComponent<HatWearer>().fixedHat = guiri ? 4 : 1;
+                if (guiri || (Random.value < 0.6f && !Escultura.Existe("carterista0"))) go.AddComponent<HatWearer>().fixedHat = guiri ? 4 : 1;
             }
         }
         else if (go.GetComponent<Pedro>() != null)
         {
+            LimbRig.Build(go, true);
             JuiceAnimator a = go.AddComponent<JuiceAnimator>();
             a.hopHeight = 0.1f;
             a.waddle = 4f;
             a.breathe = 0.04f;
+            LimbRig.Suavizar(go, a);
         }
     }
 
@@ -483,6 +488,8 @@ public class MapGenerator : MonoBehaviour
             if (!isTile) continue;
             foreach (Renderer r in child.GetComponentsInChildren<Renderer>())
             {
+                // La piedra esculpida ya trae el color de su zona
+                if (r.sharedMaterial == VoxelLib.Lit) continue;
                 r.GetPropertyBlock(mpb);
                 mpb.SetColor("_Color", tint);
                 Texture2D re = Retexture(r.sharedMaterial, theme);

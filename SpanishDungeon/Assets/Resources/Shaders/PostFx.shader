@@ -50,7 +50,7 @@ Shader "Hidden/SpanishDungeon/PostFx"
             #pragma vertex vert
             #pragma fragment frag
 
-            #define STEPS 24
+            #define STEPS 16
             #define MAX_LAMPS 8
             sampler2D _SunDepth, _BeamNoise;
             float4x4 _SunMatrix;
@@ -94,15 +94,15 @@ Shader "Hidden/SpanishDungeon/PostFx"
                 const float R = 0.55;
                 float2 rad = R / float2(length(lerp(_NearX, _FarX, t)), length(lerp(_NearY, _FarY, t)));
                 float a = Grain(px) * 6.2832, sum = 0.0;
-                [loop] for (int i = 0; i < 10; i++)
+                [loop] for (int i = 0; i < 8; i++)
                 {
-                    float k = (i + 0.5) / 10.0;
+                    float k = (i + 0.5) / 8.0;
                     float s, c; sincos(a + i * 2.4, s, c);
                     float3 v = WorldP(uv + float2(c, s) * rad * k) - p;
                     float vv = dot(v, v);
                     sum += max(0.0, dot(v, n) - 0.03) / (vv + 0.02) * saturate(1.0 - vv / (R * R * 1.6)) * 0.45;
                 }
-                return saturate(1.0 - sum / 10.0 * 1.9);
+                return saturate(1.0 - sum / 8.0 * 1.9);
             }
 
             float4 frag (v2f i) : SV_Target
@@ -237,6 +237,7 @@ Shader "Hidden/SpanishDungeon/PostFx"
             float4 _VolTex_TexelSize;
             float4 _Grade;            // bloom, saturación, contraste, viñeta
             float3 _ShadowTint, _LightTint;
+            float _Exposure;
 
             float4 Volume (float2 uv)
             {
@@ -263,7 +264,7 @@ Shader "Hidden/SpanishDungeon/PostFx"
                 // Lo que brilla no se ensucia con la oclusión
                 c *= lerp(v.a, 1.0, smoothstep(0.9, 1.4, max(c.r, max(c.g, c.b))));
                 c = c * (1.0 - 0.2 * saturate(Luma(v.rgb))) + v.rgb;
-                c = (c + tex2D(_BloomTex, i.uv).rgb * _Grade.x) * 1.18;   // exposición
+                c = (c + tex2D(_BloomTex, i.uv).rgb * _Grade.x) * _Exposure;
 
                 float l = Luma(c);
                 c *= lerp(_ShadowTint, _LightTint, smoothstep(0.02, 0.6, l));

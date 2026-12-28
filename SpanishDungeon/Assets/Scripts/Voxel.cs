@@ -278,6 +278,21 @@ public static class VoxelLib
         }
     }
 
+    // Partículas redondas de borde suave (el mismo material, recortado en círculo)
+    private static Material particulaMaterial;
+    public static Material Particula
+    {
+        get
+        {
+            if (particulaMaterial == null)
+            {
+                particulaMaterial = new Material(UnlitAlpha) { name = "Particula (runtime)" };
+                particulaMaterial.SetFloat("_Redonda", 1f);
+            }
+            return particulaMaterial;
+        }
+    }
+
     public static Material UnlitAlpha
     {
         get
@@ -310,11 +325,17 @@ public static class VoxelLib
     public static Mesh Cached(string key, Func<Mesh> build)
     {
         if (meshCache.TryGetValue(key, out Mesh m) && m != null) return m;
+        // Si hay una escultura con ese nombre, sustituye al modelo de cubos
+        m = Escultura.Malla(key);
+        if (m != null) { meshCache[key] = m; return m; }
         m = build();
         m.name = key;
         meshCache[key] = m;
         return m;
     }
+
+    // Cascote para los trozos que saltan al romper cosas
+    public static Mesh Trozo { get { Mesh m = Escultura.Malla("trozo"); return m != null ? m : Cube; } }
 
     public static Mesh Cube
     {

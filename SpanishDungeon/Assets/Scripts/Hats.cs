@@ -274,6 +274,12 @@ public class HatWearer : MonoBehaviour
         }
 
         Vector3 top = new Vector3(bounds.center.x, bounds.max.y - 0.04f, bounds.center.z);
+        // En las cabezas esculpidas el sombrero se encaja hasta la frente
+        if (rig != null && rig.Articulado && anchorRenderer != null)
+        {
+            Transform h = rig.Head;
+            top = h.position + h.up * rig.AltoCabeza;
+        }
         localOffset = anchor.InverseTransformPoint(top);
         anchorBaseRot = anchor.rotation;
         anchorBaseScaleY = Mathf.Max(0.0001f, anchor.lossyScale.y);
@@ -282,6 +288,13 @@ public class HatWearer : MonoBehaviour
         fwd.y = 0f;
         if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
         hatBaseRot = Quaternion.LookRotation(fwd.normalized);
+        // En los esculpidos no se mide nada en el mundo: la sala puede estar montándose y venir a escala cero
+        if (rig != null && rig.Articulado && anchor == rig.Head)
+        {
+            localOffset = Vector3.up * rig.AltoCabeza;
+            anchorBaseRot = hatBaseRot = Quaternion.identity;
+            anchorBaseScaleY = 1f;
+        }
 
         hat = VoxelLib.Spawn("Sombrero", mesh, null, top, hatBaseRot, true);
         hatRenderer = hat.GetComponent<Renderer>();
@@ -293,7 +306,8 @@ public class HatWearer : MonoBehaviour
         hat.transform.position = anchor.TransformPoint(localOffset);
         hat.transform.rotation = anchor.rotation * Quaternion.Inverse(anchorBaseRot) * hatBaseRot;
         float k = anchor.lossyScale.y / anchorBaseScaleY;
-        hat.transform.localScale = new Vector3(1f / Mathf.Sqrt(Mathf.Max(0.2f, k)), k, 1f / Mathf.Sqrt(Mathf.Max(0.2f, k)));
+        float w = k < 0.2f ? k * 2.236f : 1f / Mathf.Sqrt(k);
+        hat.transform.localScale = new Vector3(w, k, w);
         if (hatRenderer != null && anchorRenderer != null) hatRenderer.enabled = anchorRenderer.enabled && anchor.gameObject.activeInHierarchy;
     }
 

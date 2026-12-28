@@ -1,0 +1,9 @@
+<Project>
+  <!-- Cada grupo de modelos se puede compilar por separado: dotnet run -p:Solo=Personajes -->
+  <PropertyGroup>
+    <Grupo Condition="'$(Solo)'==''">todo</Grupo>
+    <Grupo Condition="'$(Solo)'!=''">$(Solo)</Grupo>
+    <BaseIntermediateOutputPath>obj/$(Grupo)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/$(Grupo)/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

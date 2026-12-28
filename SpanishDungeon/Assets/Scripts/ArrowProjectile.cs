@@ -12,6 +12,8 @@ public class ArrowProjectile : MonoBehaviour
 
     private Vector3 moveDirection;
 
+    void Awake() => Escultura.Vestir(gameObject);
+
     public void Setup(Vector3 direction)
     {
         moveDirection = direction;

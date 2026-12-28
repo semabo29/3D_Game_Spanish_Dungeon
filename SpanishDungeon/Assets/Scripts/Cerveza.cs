@@ -6,6 +6,8 @@ public class CervezaRota : MonoBehaviour
     [SerializeField] private float duracionBorrachera = 4f;
     [SerializeField] private AudioClip SonidoBeber;
 
+    void Awake() => Escultura.Vestir(gameObject);
+
     void Start()
     {
         Destroy(gameObject, 4f);

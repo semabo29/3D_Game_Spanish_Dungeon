@@ -105,7 +105,7 @@ public class MenuDiorama : MonoBehaviour
         PostFx.SetVolume(new Vector3(-8f, -0.5f, -8f), new Vector3(8f, 5f, 8f));
         PostFx.SetMood(mood == Mood.Sunset ? 0.035f : 0.022f, 0.95f,
             mood == Mood.Night ? new Color(0.9f, 0.95f, 1.12f) : new Color(0.95f, 0.98f, 1.06f),
-            mood == Mood.Sunset ? new Color(1.05f, 1f, 0.94f) : new Color(1.02f, 1f, 0.97f));
+            mood == Mood.Sunset ? new Color(1.05f, 1f, 0.94f) : new Color(1.02f, 1f, 0.97f), mood == Mood.Day ? 0.86f : 1.05f);
     }
 
     private void BuildSky()
@@ -189,6 +189,13 @@ public class MenuDiorama : MonoBehaviour
 
     private void BuildIsland()
     {
+        // Isla esculpida: el suelo de la plaza queda a y = 0
+        Mesh esculpida = Escultura.Malla("menu_isla");
+        if (esculpida != null)
+        {
+            VoxelLib.Spawn("Isla", esculpida, world, Vector3.zero, Quaternion.identity, true);
+            return;
+        }
         VoxelModel v = new VoxelModel();
         System.Random rng = new System.Random(7);
         Color[] cobble = { Hex("#B9B2A6"), Hex("#A9A196"), Hex("#C7C0B4"), Hex("#9E968A") };
@@ -263,7 +270,7 @@ public class MenuDiorama : MonoBehaviour
                 if (x * x + z * z <= 16) v.Set(x, 14, z, water);
         v.CylinderY(0, 15, 0, 1.2f, 3, stone);
         v.Set(0, 18, 0, VoxelModel.Glow(waterLight));
-        Mesh m = v.ToMesh(S);
+        Mesh m = VoxelLib.Cached("menu_fuente", () => v.ToMesh(S));
         VoxelLib.Spawn("Fuente", m, world, Vector3.zero, Quaternion.identity, true);
 
         // Chorro de agua con partículas
@@ -290,7 +297,7 @@ public class MenuDiorama : MonoBehaviour
         shape.radius = 0.02f;
         jet.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
         ParticleSystemRenderer pr = jet.GetComponent<ParticleSystemRenderer>();
-        pr.sharedMaterial = VoxelLib.UnlitAlpha;
+        pr.sharedMaterial = VoxelLib.Particula;
         pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         ps.Play();
     }
@@ -303,7 +310,16 @@ public class MenuDiorama : MonoBehaviour
         // Casas encaladas al fondo, mirando a la fuente
         float[] houseAngles = { 150f, 185f, 220f, 255f };
         for (int i = 0; i < houseAngles.Length; i++)
-            Ring(VoxelModels.House(i % 4, night), houseAngles[i], 6.0f, 2.2f + (i % 2) * 0.35f);
+        {
+            Mesh house = VoxelModels.House(i % 4, night);
+            GameObject front = Ring(house, houseAngles[i], 6.0f, 2.2f + (i % 2) * 0.35f);
+            // Las casas esculpidas solo tienen fachada: otra media vuelta por detrás, que la cámara las rodea
+            if (!Escultura.Existe("house0")) continue;
+            GameObject back = VoxelLib.Spawn("Trasera", house, front.transform, front.transform.position, front.transform.rotation, true);
+            back.transform.localScale = new Vector3(0.985f, 0.985f, 0.985f);
+            back.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            back.transform.localPosition = new Vector3(0f, 0f, house.bounds.center.z * 2f + 0.16f);
+        }
 
         // Molino manchego con aspas que giran
         GameObject mill = Ring(VoxelModels.WindmillBody(), 310f, 5.5f, 3.6f);
@@ -504,7 +520,7 @@ public class MenuDiorama : MonoBehaviour
         }
         col.color = new ParticleSystem.MinMaxGradient(fade);
         ParticleSystemRenderer pr = go.GetComponent<ParticleSystemRenderer>();
-        pr.sharedMaterial = VoxelLib.UnlitAlpha;
+        pr.sharedMaterial = VoxelLib.Particula;
         pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         ps.Play();
     }

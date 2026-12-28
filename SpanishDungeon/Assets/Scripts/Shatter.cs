@@ -63,7 +63,7 @@ public static class Shatter
             cube.layer = 2;
             cube.transform.SetPositionAndRotation(world, mr.transform.rotation);
             cube.transform.localScale = Vector3.one * sz;
-            cube.AddComponent<MeshFilter>().sharedMesh = VoxelLib.Cube;
+            cube.AddComponent<MeshFilter>().sharedMesh = VoxelLib.Trozo;
             MeshRenderer r = cube.AddComponent<MeshRenderer>();
             r.sharedMaterial = VoxelLib.Lit;
             r.shadowCastingMode = i % 3 == 0 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;

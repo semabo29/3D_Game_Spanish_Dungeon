@@ -621,7 +621,7 @@ public class Backdrop : MonoBehaviour
         col.color = new ParticleSystem.MinMaxGradient(fade);
 
         ParticleSystemRenderer pr = go.GetComponent<ParticleSystemRenderer>();
-        pr.sharedMaterial = VoxelLib.UnlitAlpha;
+        pr.sharedMaterial = VoxelLib.Particula;
         pr.renderMode = ParticleSystemRenderMode.Billboard;
         pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         pr.receiveShadows = false;

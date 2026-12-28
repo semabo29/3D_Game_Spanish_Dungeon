@@ -2,8 +2,8 @@
 
 # 🇪🇸 Spanish Dungeon
 
-**Un *dungeon crawler* arcade en 3D, voxel y por casillas, con mucho humor español.**
-**An arcade, grid-based voxel 3D dungeon crawler full of Spanish humour.**
+**Un *dungeon crawler* arcade en 3D y por casillas, con figuras esculpidas, con mucho humor español.**
+**An arcade, grid-based 3D dungeon crawler with sculpted characters, full of Spanish humour.**
 
 ![Unity](https://img.shields.io/badge/Unity-2022.3.32f1-black?logo=unity)
 ![C#](https://img.shields.io/badge/C%23-.NET-512BD4?logo=csharp)
@@ -45,7 +45,8 @@
 > Esta rama sigue evolucionando el juego. La versión entregada está congelada en la rama `v1.0`.
 
 **Game feel**
-- 💥 Los enemigos, el jugador, las monedas y las multas **estallan en vóxeles** del color de cada modelo.
+- 🗿 **Modelos nuevos**: personajes, jefes, objetos, mazmorra y paisajes pasan de vóxeles a **figuras esculpidas** con piel, tela, metal y piedra, y con codos y rodillas que se doblan. Se generan con la herramienta propia `Tools/Escultor`.
+- 💥 Los enemigos, el jugador, las monedas y las multas **estallan en pedazos** del color de cada modelo.
 - 📳 **Temblor de cámara** y **hitstop** al golpear, recibir daño o derrotar al jefe.
 - 💬 **Textos flotantes**: "¡ZAS!", "¡OLÉ!", "¡MULTA!", "¡Mi cartera!", "¡Cornada!", "¡HIP!"…
 - ⚠️ **Aviso de derrumbe**: cada fila de suelo tiembla antes de caer.
@@ -62,7 +63,7 @@
 - 🗳️ Pedro suelta frases satíricas al golpear y al recibir golpes, entra en una **fase 2 más rápida** en su última vida y, al ser derrotado, **dimite** con una gran explosión y suelta 10 monedas.
 
 **Escenarios y ambientación (nuevo)**
-- 🌅 **Un escenario de fondo distinto por sala**, hecho con modelos voxel generados por código y con paralaje: casas con balcones y campanarios con cigüeña en San Fermín, la plaza de toros, el ensanche y la basílica de las torres en Las Ramblas, rascacielos, playa y un **sol con gafas de sol** en Benidorm, molinos girando y un castillo en La Mancha, la autovía con coches, carteles de "A‑7" y "SONRIA" y el toro negro en la colina, hoteles y neones de Magaluf de noche, la portada iluminada y las casetas de la Feria, el castillo y los barcos de Lloret, y el Congreso con leones bajo una tormenta con rayos.
+- 🌅 **Un escenario de fondo distinto por sala**, hecho con modelos esculpidos por código y con paralaje: casas con balcones y campanarios con cigüeña en San Fermín, la plaza de toros, el ensanche y la basílica de las torres en Las Ramblas, rascacielos, playa y un **sol con gafas de sol** en Benidorm, molinos girando y un castillo en La Mancha, la autovía con coches, carteles de "A‑7" y "SONRIA" y el toro negro en la colina, hoteles y neones de Magaluf de noche, la portada iluminada y las casetas de la Feria, el castillo y los barcos de Lloret, y el Congreso con leones bajo una tormenta con rayos.
 - 💡 Iluminación propia de cada sala: mañana, atardecer y noche (con una luz que acompaña a Torrento).
 - 🎊 Partículas ambientales: confeti y pañuelos, hojas, polvo, luciérnagas y hasta **papeles del BOE** cayendo en el Congreso.
 - 🎏 Guirnaldas de banderines y farolillos que se balancean sobre las salas, y **palomas** que picotean y salen volando ("¡Currucucú!").
@@ -118,7 +119,7 @@
 - 🌅 **Iluminación más realista**: luz ambiente de cielo y suelo y sombras suaves.
 
 **Menús de verdad (nuevo)**
-- 🏝️ **Menú principal vivo en 3D**: una plaza de pueblo voxel flotando en el cielo (fuente con chorro de agua, casas encaladas, molino girando, caseta de feria, guirnaldas, palomas que pasean y echan a volar, confeti) con la cámara girando a su alrededor. Cada vez es de día, al atardecer o de noche con estrellas, luciérnagas y farolas encendidas.
+- 🏝️ **Menú principal vivo en 3D**: una plaza de pueblo flotando en el cielo (fuente con chorro de agua, casas encaladas, molino girando, caseta de feria, guirnaldas, palomas que pasean y echan a volar, confeti) con la cámara girando a su alrededor. Cada vez es de día, al atardecer o de noche con estrellas, luciérnagas y farolas encendidas.
 - ✨ **Botones animados**: entran escalonados con rebote, el seleccionado crece, se balancea y lleva rombos dorados; ratón, teclado y mando comparten la selección. También en pausa, derrota y victoria.
 - 🎭 **Transición con telón** de franjas rojas y amarillas al cambiar de escena.
 
@@ -135,7 +136,7 @@
 - 📰 **Sucesos de ÚLTIMA HORA**: algunas salas traen *happy hour* (monedas dobles), huelga de radares o lluvia de monedas.
 
 **Más vida en las salas (nuevo)**
-- 🏮 **Farolas fernandinas** voxel en lugar de los postes antiguos, que eran demasiado altos y tapaban la sala. De noche se encienden de verdad y parpadean un poco.
+- 🏮 **Farolas fernandinas** de hierro forjado en lugar de los postes antiguos, que eran demasiado altos y tapaban la sala. De noche se encienden de verdad y parpadean un poco.
 - 🐈 **Gatos callejeros** (atigrado, negro o blanco) que dormitan por la sala y salen por patas con un «¡Miau, pesao!» si te acercas.
 - 🧹 **Sala perfecta**: si limpias una sala sin recibir ni un golpe, +3 monedas y confeti.
 - 🗞️ **Titular de *El Chismoso*** en la pantalla final, según cómo hayas muerto (o ganado).
@@ -178,7 +179,7 @@
 
 El jugador recorre **10 salas** consecutivas. En cada una debe **eliminar a todos los enemigos** para abrir la puerta, **esquivar trampas**, **recoger monedas** y darse prisa, porque a partir de la sala 3 **el suelo se derrumba fila a fila**. En la última sala espera el jefe final.
 
-Lo que lo hace único es su **ambientación española y satírica**: todo está modelado en voxel con MagicaVoxel y las trampas y enemigos clásicos se han reinterpretado. Hay radares de la DGT que disparan multas, molinos manchegos, toros, guiris que dejan cervezas por el suelo, carteristas que te roban monedas y un político como jefe final.
+Lo que lo hace único es su **ambientación española y satírica**: los personajes, objetos y escenarios están esculpidos con una herramienta propia (`Tools/Escultor`) y las trampas y enemigos clásicos se han reinterpretado. Hay radares de la DGT que disparan multas, molinos manchegos, toros, guiris que dejan cervezas por el suelo, carteristas que te roban monedas y un político como jefe final.
 
 ## Cómo se juega
 
@@ -292,7 +293,7 @@ Las salas están en [`SpanishDungeon/Assets/Maps`](SpanishDungeon/Assets/Maps) (
 │   └── Assets/
 │       ├── Scripts/         # Código C#
 │       ├── Maps/            # Salas en .txt
-│       ├── Models/          # Modelos voxel (.vox / .obj) hechos con MagicaVoxel
+│       ├── Models/          # Primeros modelos voxel (.vox / .obj), hechos con MagicaVoxel
 │       ├── Prefabs/         # Prefabs de entidades
 │       ├── Audio/           # Música y efectos
 │       ├── Scenes/          # MenuPrincipal y SampleScene
@@ -334,7 +335,7 @@ Ambas se compilan solas en GitHub Actions (GameCI) cada vez que se sube algo a `
 - **Sergi Malaguilla Bombín**
 - **Adrià Aguilar Garcia**
 
-Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los modelos son originales (hechos con MagicaVoxel) y el audio procede de Freesound (CC0). 
+Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los modelos son originales (los primeros, con MagicaVoxel; los actuales, con `Tools/Escultor`) y el audio procede de Freesound (CC0). 
 
 **Licencia:** todos los derechos reservados. Este repositorio es propiedad exclusiva de Sergi Malaguilla Bombín y Adrià Aguilar García. Que sea público no da permiso para copiarlo, modificarlo, reutilizarlo ni redistribuirlo; solo se puede ver y jugar a las versiones publicadas. Consulta [LICENSE](LICENSE).
 
@@ -347,7 +348,8 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 > This branch keeps evolving the game. The submitted version is frozen in the `v1.0` branch.
 
 **Game feel**
-- 💥 Enemies, the player, coins and fines **burst into voxels** in each model's colour.
+- 🗿 **New models**: characters, bosses, props, dungeon and landscapes go from voxels to **sculpted figures** with skin, cloth, metal and stone, and elbows and knees that bend. Generated with our own tool, `Tools/Escultor`.
+- 💥 Enemies, the player, coins and fines **burst into chunks** in each model's colour.
 - 📳 **Screen shake** and **hitstop** when hitting, taking damage or defeating the boss.
 - 💬 **Floating text**: "¡ZAS!", "¡OLÉ!", "¡MULTA!", "¡Mi cartera!", "¡Cornada!", "¡HIP!"…
 - ⚠️ **Crumble warning**: each row of floor shakes before it falls.
@@ -364,7 +366,7 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 - 🗳️ Pedro shouts satirical lines when he lands or takes a hit, enters a **faster phase 2** on his last life and, when defeated, **resigns** in a big explosion and drops 10 coins.
 
 **Scenery and atmosphere (new)**
-- 🌅 **A different backdrop for every room**, built from code-generated voxel models with parallax: houses with balconies and stork-topped bell towers in San Fermín, the bullring, the Eixample and the many-spired basilica in Las Ramblas, skyscrapers, a beach and a **sun wearing sunglasses** in Benidorm, spinning windmills and a castle in La Mancha, the motorway with traffic, "A‑7" and "SONRIA" signs and the black bull on the hill, Magaluf's hotels and neon at night, the lit-up gate and casetas of the Feria, Lloret's castle and boats, and the Congress with its lions under a lightning storm.
+- 🌅 **A different backdrop for every room**, built from code-sculpted models with parallax: houses with balconies and stork-topped bell towers in San Fermín, the bullring, the Eixample and the many-spired basilica in Las Ramblas, skyscrapers, a beach and a **sun wearing sunglasses** in Benidorm, spinning windmills and a castle in La Mancha, the motorway with traffic, "A‑7" and "SONRIA" signs and the black bull on the hill, Magaluf's hotels and neon at night, the lit-up gate and casetas of the Feria, Lloret's castle and boats, and the Congress with its lions under a lightning storm.
 - 💡 Per-room lighting: morning, sunset and night (with a light that follows Torrento).
 - 🎊 Ambient particles: confetti, leaves, dust, fireflies and even **official bulletins** raining down on the Congress.
 - 🎏 Swaying bunting and paper lanterns over the rooms, plus **pigeons** that peck around and fly off when you get close.
@@ -388,7 +390,7 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 **Physics and animation (new)**
 - 🧱 **Rooms assemble themselves**: the floor rises outwards from the player, walls drop from the sky and everything else pops in.
 - 🐸 Procedural character animation: hop on each step, squash & stretch, breathing, waddle, lunge on attack and landing dust.
-- 🪀 Defeated enemies **fly off whole as ragdolls**, and explosion voxels **bounce across the floor**.
+- 🪀 Defeated enemies **fly off whole as ragdolls**, and explosion chunks **bounce across the floor**.
 - 🍊 **Breakable props**: geranium pots, clay *botijos* and orange crates (the oranges roll around). They sometimes hide coins, and the botijo's water sobers you up.
 
 **New items (new)**
@@ -420,7 +422,7 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 - 🌅 **More realistic lighting**: sky/ground ambient light and soft shadows.
 
 **Proper menus (new)**
-- 🏝️ **Live 3D main menu**: a voxel village square floating in the sky (fountain with a water jet, whitewashed houses, a spinning windmill, a feria booth, garlands, pigeons that stroll and take off, confetti) with the camera orbiting it. Each visit is day, sunset or night with stars, fireflies and lit lamps.
+- 🏝️ **Live 3D main menu**: a village square floating in the sky (fountain with a water jet, whitewashed houses, a spinning windmill, a feria booth, garlands, pigeons that stroll and take off, confetti) with the camera orbiting it. Each visit is day, sunset or night with stars, fireflies and lit lamps.
 - ✨ **Animated buttons**: staggered bouncy entrance, the selected one grows, sways and gets golden diamonds; mouse, keyboard and gamepad share the selection. Also in the pause, game over and victory screens.
 - 🎭 **Curtain transition** with red and yellow stripes between scenes.
 
@@ -437,7 +439,7 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 - 📰 **BREAKING NEWS events**: some rooms bring a happy hour (double coins), a speed-camera strike or a shower of coins.
 
 **Livelier rooms (new)**
-- 🏮 **Voxel street lamps** replace the old posts, which were too tall and blocked the view. At night they actually light up and flicker a little.
+- 🏮 **Wrought-iron street lamps** replace the old posts, which were too tall and blocked the view. At night they actually light up and flicker a little.
 - 🐈 **Stray cats** (ginger, black or white) dozing around the rooms that bolt with a hiss when you get close.
 - 🧹 **Perfect room**: clear a room without taking a hit for +3 coins and confetti.
 - 🗞️ **A tabloid headline** on the end screen, based on how you died (or won).
@@ -480,7 +482,7 @@ Proyecto de la asignatura de Videojuegos de la FIB (UPC), curso 2025/26. Los mod
 
 The player goes through **10 consecutive rooms**. In each one you must **defeat every enemy** to open the door, **dodge traps**, **collect coins** and keep moving, because from room 3 onwards **the floor crumbles row by row**. The final boss waits in the last room.
 
-What makes it unique is its **satirical Spanish setting**: everything is voxel art made in MagicaVoxel, and classic traps and enemies are reimagined. There are DGT speed cameras that shoot traffic fines, La Mancha windmills, bulls, tourists who leave beer bottles behind them, pickpockets who steal your coins, and a politician as the final boss.
+What makes it unique is its **satirical Spanish setting**: characters, props and scenery are sculpted with our own tool (`Tools/Escultor`), and classic traps and enemies are reimagined. There are DGT speed cameras that shoot traffic fines, La Mancha windmills, bulls, tourists who leave beer bottles behind them, pickpockets who steal your coins, and a politician as the final boss.
 
 ## How to play
 
@@ -594,7 +596,7 @@ Rooms live in [`SpanishDungeon/Assets/Maps`](SpanishDungeon/Assets/Maps) (`Sala1
 │   └── Assets/
 │       ├── Scripts/         # C# code
 │       ├── Maps/            # Rooms as .txt
-│       ├── Models/          # Voxel models (.vox / .obj) made in MagicaVoxel
+│       ├── Models/          # Early voxel models (.vox / .obj) made in MagicaVoxel
 │       ├── Prefabs/         # Entity prefabs
 │       ├── Audio/           # Music and SFX
 │       ├── Scenes/          # MenuPrincipal and SampleScene
@@ -636,6 +638,6 @@ Both are built automatically by GitHub Actions (GameCI) on every push to `dev`, 
 - **Sergi Malaguilla Bombín**
 - **Adrià Aguilar Garcia**
 
-Made for the Video Games course at FIB (UPC), 2025/26. The models are original (made in MagicaVoxel) and the audio comes from Freesound (CC0). 
+Made for the Video Games course at FIB (UPC), 2025/26. The models are original (the early ones made in MagicaVoxel, the current ones with `Tools/Escultor`) and the audio comes from Freesound (CC0). 
 
 **Licence:** all rights reserved. This repository is the exclusive property of Sergi Malaguilla Bombín and Adrià Aguilar García. Being public does not grant permission to copy, modify, reuse or redistribute it; you may only view it and play the published builds. See [LICENSE](LICENSE).

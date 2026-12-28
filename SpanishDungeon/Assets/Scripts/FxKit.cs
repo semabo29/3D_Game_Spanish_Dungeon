@@ -15,39 +15,39 @@ public static class FxKit
     }
 
     // Estrella de cómic de 8 puntas (plana, en el plano XY)
-    private static Mesh BurstMesh(Color c) => Cached("burst" + ColorUtility.ToHtmlStringRGB(c), () =>
+    private static Mesh BurstMesh(Color c) => Cached("burst" + ColorUtility.ToHtmlStringRGB(c), () => Star(8, 0.34f, 0.16f, c, Color.Lerp(c, Color.white, 0.8f)));
+
+    // Estrella plana de puntas alternas (largas y cortas), más clara en el centro y visible por las dos caras
+    private static Mesh Star(int points, float outer, float inner, Color rim, Color core, bool even = false)
     {
-        VoxelModel v = new VoxelModel { jitter = 0f };
-        Color g = VoxelModel.Glow(c), w = VoxelModel.Glow(Color.Lerp(c, Color.white, 0.7f));
-        for (int x = -2; x <= 2; x++)
-            for (int y = -2; y <= 2; y++)
-                if (Mathf.Abs(x) + Mathf.Abs(y) <= 3) v.Set(x, y, 0, Mathf.Abs(x) + Mathf.Abs(y) <= 1 ? w : g);
-        for (int i = 3; i <= 6; i++) { v.Set(i, 0, 0, g); v.Set(-i, 0, 0, g); v.Set(0, i, 0, g); v.Set(0, -i, 0, g); }
-        for (int i = 2; i <= 4; i++) { v.Set(i, i, 0, g); v.Set(-i, i, 0, g); v.Set(i, -i, 0, g); v.Set(-i, -i, 0, g); }
-        return v.ToMesh(0.05f, true);
-    });
+        int n = points * 2;
+        Vector3[] v = new Vector3[n + 1];
+        Color[] col = new Color[n + 1];
+        Vector3[] nor = new Vector3[n + 1];
+        int[] t = new int[n * 6];
+        col[n] = VoxelModel.Glow(core);
+        nor[n] = Vector3.back;
+        for (int i = 0; i < n; i++)
+        {
+            float a = Mathf.PI * i / points + Mathf.PI * 0.5f;
+            float r = i % 2 == 1 ? inner : even || i % 4 == 0 ? outer : outer * 0.72f;
+            v[i] = new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f);
+            col[i] = VoxelModel.Glow(rim);
+            nor[i] = Vector3.back;
+            int k = (i + 1) % n, o = i * 6;
+            t[o] = n; t[o + 1] = i; t[o + 2] = k;
+            t[o + 3] = n; t[o + 4] = k; t[o + 5] = i;
+        }
+        Mesh m = new Mesh { name = "Estrella", vertices = v, colors = col, normals = nor, triangles = t };
+        m.RecalculateBounds();
+        return m;
+    }
 
     // Destello de 4 puntas
-    private static Mesh TwinkleMesh(Color c) => Cached("twinkle" + ColorUtility.ToHtmlStringRGB(c), () =>
-    {
-        VoxelModel v = new VoxelModel { jitter = 0f };
-        Color g = VoxelModel.Glow(c);
-        v.Set(0, 0, 0, VoxelModel.Glow(Color.white));
-        for (int i = 1; i <= 2; i++) { v.Set(i, 0, 0, g); v.Set(-i, 0, 0, g); v.Set(0, i, 0, g); v.Set(0, -i, 0, g); }
-        return v.ToMesh(0.04f, true);
-    });
+    private static Mesh TwinkleMesh(Color c) => Cached("twinkle" + ColorUtility.ToHtmlStringRGB(c), () => Star(4, 0.12f, 0.03f, c, Color.white, true));
 
-    // Estrellita amarilla de mareo (5 puntas pixeladas)
-    private static Mesh DizzyMesh() => Cached("dizzy", () =>
-    {
-        VoxelModel v = new VoxelModel { jitter = 0f };
-        Color g = VoxelModel.Glow(new Color(1f, 0.88f, 0.25f));
-        v.Set(0, 2, 0, g);
-        v.Box(-2, 1, 0, 2, 1, 0, g);
-        v.Box(-1, 0, 0, 1, 0, 0, g);
-        v.Set(-1, -1, 0, g); v.Set(1, -1, 0, g);
-        return v.ToMesh(0.045f, true);
-    });
+    // Estrellita amarilla de mareo (5 puntas)
+    private static Mesh DizzyMesh() => Cached("dizzy", () => Star(5, 0.12f, 0.052f, new Color(1f, 0.8f, 0.15f), new Color(1f, 0.95f, 0.6f), true));
 
     private static FxBit Spawn(Mesh m, Vector3 pos, float life)
     {
@@ -100,6 +100,8 @@ public static class FxKit
     // "!" cuando un enemigo te ve, "?" cuando te pierde
     private static Mesh AlertMesh(bool seen) => Cached(seen ? "alerta" : "duda", () =>
     {
+        Mesh esculpida = Escultura.Malla(seen ? "alerta" : "duda");
+        if (esculpida != null) return esculpida;
         VoxelModel v = new VoxelModel { jitter = 0f };
         if (seen)
         {
@@ -120,11 +122,11 @@ public static class FxKit
     public static void Alert(Transform target, bool seen)
     {
         if (target == null) return;
-        FxBit b = Spawn(AlertMesh(seen), target.position + Vector3.up * 1.05f, seen ? 0.7f : 0.9f);
+        FxBit b = Spawn(AlertMesh(seen), target.position + Vector3.up * 1.5f, seen ? 0.7f : 0.9f);
         b.billboard = true;
         b.pop = !seen;
         b.follow = target;
-        b.followOffset = Vector3.up * 1.05f;
+        b.followOffset = Vector3.up * 1.5f;
         b.bounce = seen;
         b.size = 1.1f;
         b.velocity = seen ? Vector3.zero : Vector3.up * 0.3f;
