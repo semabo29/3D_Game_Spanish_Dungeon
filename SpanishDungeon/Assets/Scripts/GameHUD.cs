@@ -391,7 +391,7 @@ public class GameHUD : MonoBehaviour
         // ---- Logros ----
         achievementPanel = NewRect("Achievement", root);
         achievementPanel.anchorMin = achievementPanel.anchorMax = achievementPanel.pivot = new Vector2(1f, 1f);
-        achievementPanel.sizeDelta = new Vector2(560f, 130f);
+        achievementPanel.sizeDelta = new Vector2(560f, 160f);
         achievementPanel.anchoredPosition = new Vector2(600f, -120f);
         Image achBorder = CreateImage("Border", achievementPanel, new Color(1f, 0.78f, 0.15f));
         Stretch(achBorder.rectTransform);
@@ -408,14 +408,14 @@ public class GameHUD : MonoBehaviour
         TextMeshProUGUI achHeader = CreateText("Header", achievementPanel, 22, new Color(1f, 0.78f, 0.15f), FontStyles.Bold);
         achHeader.text = "LOGRO DESBLOQUEADO";
         achHeader.alignment = TextAlignmentOptions.Left;
-        SetLeft(achHeader.rectTransform, 110f, 40f, 420f, 30f);
+        SetLeft(achHeader.rectTransform, 110f, 54f, 420f, 30f);
         achievementTitle = CreateText("Title", achievementPanel, 34, Color.white, FontStyles.Bold);
         achievementTitle.alignment = TextAlignmentOptions.Left;
-        SetLeft(achievementTitle.rectTransform, 110f, 4f, 430f, 40f);
+        SetLeft(achievementTitle.rectTransform, 110f, 20f, 430f, 40f);
         achievementDesc = CreateText("Desc", achievementPanel, 22, new Color(0.85f, 0.85f, 0.9f), FontStyles.Normal);
         achievementDesc.alignment = TextAlignmentOptions.Left;
         achievementDesc.enableWordWrapping = true;
-        SetLeft(achievementDesc.rectTransform, 110f, -36f, 430f, 40f);
+        SetLeft(achievementDesc.rectTransform, 110f, -34f, 430f, 60f);
         achievementPanel.gameObject.SetActive(false);
 
         // ---- Barra del jefe ----
