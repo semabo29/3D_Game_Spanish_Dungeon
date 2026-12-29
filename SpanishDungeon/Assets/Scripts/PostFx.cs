@@ -214,7 +214,9 @@ public class PostFx : MonoBehaviour
 
     void LateUpdate()
     {
-        if (applied == 2 && sun != null && hasVolume && density > 0f) RenderSunDepth();
+        if (applied == 2 && sun != null && hasVolume && density > 0f
+            // El mapa del aire se rehace un fotograma sí y otro no: vuelve a dibujar toda la sala
+            && (sunDepth == null || !sunDepth.IsCreated() || Time.frameCount % 2 == 0)) RenderSunDepth();
     }
 
     // ---------- Imagen ----------

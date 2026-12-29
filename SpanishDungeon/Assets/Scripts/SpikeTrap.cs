@@ -25,12 +25,18 @@ public class SpikeTrap : MonoBehaviour
     private DangerMarker marker;
     private bool isWarning = false;
     private float timer = 0f;
+    private Vector3 escala = Vector3.one;
+    private Renderer[] dibujos = new Renderer[0];
+    private const float Fondo = -0.98f; // cara de abajo de la baldosa
 
     void Start()
     {
         if (pinchosVisual != null)
         {
-            pinchosVisual.localPosition = new Vector3(0, alturaEscondidos, 0);
+            escala = pinchosVisual.localScale;
+            dibujos = pinchosVisual.GetComponentsInChildren<Renderer>(true);
+            Colocar(new Vector3(0, alturaEscondidos, 0));
+            Mostrar(false);
         }
 
         // Marca roja en el suelo (opción de accesibilidad "Avisos de peligro")
@@ -97,7 +103,8 @@ public class SpikeTrap : MonoBehaviour
     {
         if (pinchosVisual == null) yield break;
 
-        Vector3 posicionInicial = pinchosVisual.localPosition;
+        Mostrar(true);
+        Vector3 posicionInicial = new Vector3(pinchosVisual.localPosition.x, altura, pinchosVisual.localPosition.z);
         Vector3 posicionFinal = new Vector3(posicionInicial.x, alturaDestino, posicionInicial.z);
         float tiempoPasado = 0f;
 
@@ -106,11 +113,28 @@ public class SpikeTrap : MonoBehaviour
             tiempoPasado += Time.deltaTime;
             float t = tiempoPasado / duracion; 
 
-            pinchosVisual.localPosition = Vector3.Lerp(posicionInicial, posicionFinal, t);
+            Colocar(Vector3.Lerp(posicionInicial, posicionFinal, t));
             yield return null;
         }
 
-        pinchosVisual.localPosition = posicionFinal;
+        Colocar(posicionFinal);
+        if (alturaDestino <= alturaEscondidos) Mostrar(false);
+    }
+
+    // Los pinchos miden 1: si bajan más que la baldosa se encogen, para que no asomen por debajo de la sala
+    private float altura;
+    private void Colocar(Vector3 p)
+    {
+        altura = p.y;
+        float y = Mathf.Max(p.y, Fondo);
+        pinchosVisual.localPosition = new Vector3(p.x, y, p.z);
+        pinchosVisual.localScale = new Vector3(escala.x, escala.y * Mathf.Max(0.05f, 1f - (y - p.y)), escala.z);
+    }
+
+    // Escondidos del todo no se ven: tampoco se dibujan
+    private void Mostrar(bool si)
+    {
+        foreach (Renderer r in dibujos) if (r != null) r.enabled = si;
     }
 
     private void CheckPlayerCollision()

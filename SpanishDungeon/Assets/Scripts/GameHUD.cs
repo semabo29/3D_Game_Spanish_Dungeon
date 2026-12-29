@@ -424,7 +424,7 @@ public class GameHUD : MonoBehaviour
         RectTransform bbrt = (RectTransform)bossBar.transform;
         bbrt.anchorMin = bbrt.anchorMax = new Vector2(0.5f, 1f);
         bbrt.pivot = new Vector2(0.5f, 1f);
-        bbrt.anchoredPosition = new Vector2(0, Campaign.Active ? -122 : -80); // en la Vuelta, por debajo del cronómetro
+        bbrt.anchoredPosition = new Vector2(0, Campaign.Active ? -144 : -80); // en la Vuelta, por debajo del cronómetro
         bbrt.sizeDelta = new Vector2(700, 70);
         bossLabel = CreateText("BossLabel", bbrt, 32, new Color(1f, 0.35f, 0.3f), FontStyles.Bold);
         bossLabel.rectTransform.anchoredPosition = new Vector2(0, 18);
