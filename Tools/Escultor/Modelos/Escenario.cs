@@ -261,19 +261,6 @@ static class Escenario
         for (int i = 0; i < 4; i++) { float sx = i % 2 * 2 - 1, sz = i / 2 * 2 - 1; p.Mas(Sillar(V(sx * .426f, .93f, sz * .392f), V(.134f, .146f, .202f), .02f, i, 0), Piedra("#EBDDBE"), .014f, null, .005f); p.Mas(Elipse(V(sx * .428f, .996f, sz * .428f), V(.025f, .008f, .025f)), Mat.Metalico("#55504E"), .006f, null, .003f); }
         return m;
     }
-    [Escultura] static Modelo TrampaPinchos()
-    {
-        var m = new Modelo("trampa_pinchos") { Tolerancia = .005f }; var p = m.Pieza("Todo"); var rojo = new List<Forma>(); var gualda = new List<Forma>(); var punta = new List<Forma>(); var palo = new List<Forma>();
-        for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++)
-        {
-            float x = px[i], z = pz[j], h = 1f - .05f * ((i + j) % 2); palo.Add(Cilindro(V(x, 0, z), V(x, .3f, z), .03f, .03f, .004f));
-            for (int k = 0; k < 4; k++) (k % 2 == 0 ? rojo : gualda).Add(Cilindro(V(x, h - .72f + k * .115f, z), V(x, h - .6f + k * .115f, z), .047f, .037f, .008f));
-            // Punta de arpón: cono afilado con dos lengüetas
-            punta.Add(Fundir(.012f, Capsula(V(x, h - .27f, z), V(x, h - .003f, z), .033f, .003f), Capsula(V(x - .012f, h - .1f, z), V(x - .05f, h - .2f, z), .014f, .004f), Capsula(V(x + .012f, h - .1f, z), V(x + .05f, h - .2f, z), .014f, .004f)));
-        }
-        p.Mas(Union(palo.ToArray()), Mat.Madera("#A57442"), .014f, null, .012f); p.Mas(Union(rojo.ToArray()), Mat.Tela("#D22F27"), .013f, null, .012f); p.Mas(Union(gualda.ToArray()), Mat.Tela("#F4BE2C"), .013f, null, .012f); p.Mas(Union(punta.ToArray()), Mat.Metalico("#D5D9DE", .8f), .006f);
-        return m;
-    }
     [Escultura] static Modelo TrampaMolino()
     {
         var m = new Modelo("trampa_molino") { Tolerancia = .005f }; var p = m.Pieza("Todo"); Color cal = "#F3EDE0";

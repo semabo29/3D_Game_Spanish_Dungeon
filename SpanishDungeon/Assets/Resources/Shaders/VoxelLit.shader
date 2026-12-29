@@ -59,10 +59,15 @@ Shader "SpanishDungeon/VoxelLit"
             o.opos = v.vertex.xyz;
         }
 
+        sampler3D _Grano;
         float Hash (float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
         float Ruido (float3 x)
         {
+            // Con la textura de grano basta una lectura; sin ella (móviles sin texturas 3D) se calcula
             float3 i = floor(x), f = frac(x); f = f * f * (3.0 - 2.0 * f);
+            #if defined(SHADER_API_D3D11) || defined(SHADER_API_GLES3) || defined(SHADER_API_GLCORE) || defined(SHADER_API_METAL) || defined(SHADER_API_VULKAN)
+                return tex3Dlod(_Grano, float4((i + f + 0.5) / 32.0, 0.0)).r;
+            #endif
             return lerp(lerp(lerp(Hash(i), Hash(i + float3(1,0,0)), f.x), lerp(Hash(i + float3(0,1,0)), Hash(i + float3(1,1,0)), f.x), f.y),
                         lerp(lerp(Hash(i + float3(0,0,1)), Hash(i + float3(1,0,1)), f.x), lerp(Hash(i + float3(0,1,1)), Hash(i + float3(1,1,1)), f.x), f.y), f.z);
         }

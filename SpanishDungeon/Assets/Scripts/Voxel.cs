@@ -273,9 +273,23 @@ public static class VoxelLib
                 if (s == null) s = Shader.Find("Standard");
                 litMaterial = new Material(s) { name = "VoxelLit (runtime)" };
                 litMaterial.enableInstancing = true;
+                Shader.SetGlobalTexture("_Grano", Grano());
             }
             return litMaterial;
         }
+    }
+
+    // Grano de piedra, tela y madera: 32x32x32 valores al azar que el sombreador lee suavizados
+    private static Texture3D Grano()
+    {
+        const int n = 32;
+        System.Random rng = new System.Random(1492);
+        Color32[] px = new Color32[n * n * n];
+        for (int i = 0; i < px.Length; i++) { byte b = (byte)rng.Next(256); px[i] = new Color32(b, b, b, 255); }
+        Texture3D t = new Texture3D(n, n, n, TextureFormat.RGBA32, false) { name = "Grano", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+        t.SetPixels32(px);
+        t.Apply(false, true);
+        return t;
     }
 
     // Partículas redondas de borde suave (el mismo material, recortado en círculo)
@@ -301,7 +315,7 @@ public static class VoxelLib
             {
                 Shader s = Shader.Find("SpanishDungeon/UnlitAlpha");
                 if (s == null) s = Shader.Find("Sprites/Default");
-                unlitAlphaMaterial = new Material(s) { name = "UnlitAlpha (runtime)" };
+                unlitAlphaMaterial = new Material(s) { name = "UnlitAlpha (runtime)", enableInstancing = true };
             }
             return unlitAlphaMaterial;
         }

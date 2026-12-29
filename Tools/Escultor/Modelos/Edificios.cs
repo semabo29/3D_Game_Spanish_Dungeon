@@ -446,6 +446,22 @@ static class Edificios
         o.Caja(-w * .28f, h + .1f, .2f, .34f, .22f, .3f, mur, .012f, "FTLRB"); foreach (float x in new[] { .12f, .2f, .5f }) { o.Torno(V(x, h, .15f), 6, Mat.Piedra("#A86444"), new[] { (.03f, 0f), (.03f, .16f), (.045f, .165f), (.04f, .19f), (0f, .22f) }); }
     });
 
+    // ================================================================ Banderillas de la trampa
+    // Van aquí y no esculpidas: hay niveles con más de 60 trampas y así cada franja queda nítida con pocos triángulos
+    [Escultura] static IEnumerable<Modelo> Banderillas() => Hacer("trampa_pinchos", o =>
+    {
+        Mat ro = Mat.Tela("#D22F27"), gu = Mat.Tela("#F4BE2C"), pa = Mat.Madera("#A57442"), ac = Mat.Metalico("#D5D9DE", .8f);
+        for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++)
+        {
+            float x = -.33f + i * .22f, z = -.25f + j * .25f, h = 1f - .05f * ((i + j) % 2), g = (i * 5 + j * 3) * 17f;
+            o.Torno(V(x, 0, z), 6, pa, new[] { (.03f, 0f), (.03f, h - .72f) }, false, g);
+            for (int k = 0; k < 4; k++) o.Torno(V(x, h - .725f + k * .115f, z), 6, k % 2 == 0 ? ro : gu, new[] { (.05f, 0f), (.037f, .118f) }, false, g);
+            o.Torno(V(x, h - .265f, z), 6, ac, new[] { (.034f, 0f), (.022f, .13f), (.002f, .262f) }, false, g);
+            // Lengüetas del arpón
+            foreach (int s in new[] { -1, 1 }) o.Tri(V(x + s * .02f, h - .1f, z), V(x + s * .058f, h - .21f, z), V(x + s * .022f, h - .17f, z), -V3.UnitZ, -V3.UnitZ, -V3.UnitZ, ac, ac.C, ac.C, ac.C, .0f, .0f, .0f);
+        }
+    });
+
     // ================================================================ Mercado de abastos (edificio inventado)
     // Nave ancha de hierro y cristal con abanico de vidrieras, tenderetes y una torre de reloj a un lado.
     // Se sigue llamando "spires" porque es el nombre con el que lo pide el paisaje de Las Ramblas.
