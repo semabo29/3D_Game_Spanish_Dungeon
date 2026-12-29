@@ -234,7 +234,9 @@ public static class Escultura
             }
             mf.sharedMesh = m;
             mr.sharedMaterials = new[] { VoxelLib.Lit };
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            // El suelo solo haría sombra hacia abajo, donde no hay nada
+            bool suelo = tr.nombre == "losa" || tr.nombre == "trampa_base";
+            mr.shadowCastingMode = suelo ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
             mr.receiveShadows = true;
         }
     }

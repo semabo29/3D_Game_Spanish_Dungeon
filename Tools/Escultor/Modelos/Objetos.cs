@@ -466,25 +466,33 @@ static class Objetos
         t.Mas(Union(ca.ToArray()), hie, .0065f, null, .004f); return m;
     }
 
+    // Un botellín tumbado con el cuello partido: tumbado se reconoce la botella entera desde la cámara del juego
     [Escultura] static Modelo CervezaRota()
     {
-        var m = new Modelo("cerveza_rota") { Tolerancia = .0022f, RadioSombra = .07f }; var t = m.Pieza("Todo"); Mat vid = new("#7A4312", .95f);
-        Color a = "#5A2D0C", b = "#CC8430"; Func<V3, Color> vidrio = p => Color.Mezcla(a, b, Math.Clamp(p.Y * 3.6f, 0, 1));
-        // Charco con espuma
-        t.Mas(Medida(p => { float a = MathF.Atan2(p.Z, p.X), r = MathF.Sqrt(p.X * p.X + p.Z * p.Z), R = .15f + .018f * Sin(a * 3 + 1) + .01f * Sin(a * 5); V2 q = new((r - R) * .9f + .008f, p.Y - .002f); return Math.Min(Math.Max(q.X, q.Y), 0) + V2.Max(q, V2.Zero).Length() - .008f; }, V(-.185f, -.004f, -.185f), V(.185f, .011f, .185f)).Recortar(V(0, 0, 0), V(0, -1, 0), .001f), new Mat("#DE9A2C", .95f), .006f);
-        t.Mas(Union(Elipse(V(.09f, .012f, .06f), V(.04f, .012f, .03f)), Elipse(V(-.12f, .012f, .05f), V(.03f, .01f, .04f)), Elipse(V(-.02f, .012f, .125f), V(.03f, .011f, .02f)), Elipse(V(.115f, .012f, -.03f), V(.025f, .01f, .035f))).Ruido(.004f, 60f), new Mat("#FFF4DA", .3f), .007f);
-        // Culo de la botella con el filo roto
-        Forma cas = Torno(V(0, .008f, 0), true, (.06f, 0), (.076f, .008f), (.08f, .03f), (.08f, .16f), (.079f, .24f), (.068f, .29f), (.045f, .33f)).Menos(Torno(V(0, .008f, 0), true, (.05f, .02f), (.066f, .03f), (.068f, .15f), (.067f, .24f), (.057f, .285f), (.034f, .345f)), .003f);
-        cas = cas.Menos(Medida(p => { float an = MathF.Atan2(p.Z, p.X) / (2 * PI) * 7, f = MathF.Abs(an - MathF.Floor(an) - .4f) * 2, h = .175f + .1f * Azar.Celda(MathF.Floor(an) + (an < 0 ? 7 : 0), 4) * (1 - f) + .05f * Math.Max(0, p.X / .08f + .3f); return (h - p.Y) * .45f; }, new V3(-.3f), new V3(.4f)), .002f);
-        V3 c0 = V(-.035f, 0, -.03f); t.Mas(cas.Mover(c0), vid, .0065f, vidrio);
-        t.Mas(Torno(c0, false, (.03f, .055f), (.0832f, .055f), (.0832f, .145f), (.03f, .145f)).Menos(Cilindro(V(0, 0, 0) + c0, V(0, .4f, 0) + c0, .07f)), Mat.Mate("#F3E7C6"), .007f); t.Mas(Torno(c0, false, (.03f, .065f), (.0855f, .065f), (.0855f, .085f), (.03f, .085f)).Menos(Cilindro(V(0, 0, 0) + c0, V(0, .4f, 0) + c0, .07f)), Mat.Mate("#B3202C"), .007f);
-        t.Mas(Elipse(V(-.035f, .115f, .05f), V(.022f, .022f, .005f)), Mat.Mate("#E0A52A"), .005f); t.Mas(Cilindro(V(0, .02f, 0) + c0, V(0, .075f, 0) + c0, .067f), new Mat("#E8A832", .9f), .009f);
-        // Cuello caído con su chapa y cristales sueltos
-        Forma cue = Torno(V(0, 0, 0), true, (.05f, 0), (.043f, .02f), (.031f, .05f), (.026f, .09f), (.025f, .135f), (.03f, .14f), (.03f, .152f)).Menos(Medida(p => (p.Y - .024f - .008f * Sin(MathF.Atan2(p.Z, p.X) * 5) - .006f * Sin(MathF.Atan2(p.Z, p.X) * 2)) * .7f, new V3(-1), new V3(1)), .002f).Menos(Capsula(V(0, .0f, 0), V(0, .055f, 0), .034f, .014f), .003f);
-        t.Mas(Torno(V(0, 0, 0), false, (.01f, .075f), (.0325f, .075f), (.0305f, .11f), (.01f, .11f)).Girar(90, 70, 0).Mover(.0f, .036f, .095f), Mat.Mate("#F3E7C6"), .0055f);
-        t.Mas(cue.Girar(90, 70, 0).Mover(.0f, .036f, .095f), vid, .006f, vidrio); t.Mas(Cilindro(V(0, .14f, 0), V(0, .162f, 0), .033f, .029f, .004f).Relieve(.003f, p => .0025f * Sin(MathF.Atan2(p.Z, p.X) * 14)).Girar(90, 70, 0).Mover(.0f, .036f, .095f), Mat.Metalico("#E2B23C", .7f), .005f);
-        var cr = new List<Forma>(); foreach (var (x, z, s, g) in new[] { (.1f, -.08f, .045f, 20f), (.13f, .01f, .035f, 80f), (-.09f, .1f, .038f, 140f), (-.13f, .02f, .028f, 200f), (.05f, -.14f, .033f, 260f), (-.06f, .15f, .024f, 310f) }) cr.Add(Silueta(.01f, .002f, false, (-s * .8f, -s * .5f), (s * .7f, -s * .7f), (s * .2f, s)).Girar(68, g, 0).Mover(x, .022f, z));
-        t.Mas(Union(cr.ToArray()), new Mat("#BC7628", .95f), .005f); return m;
+        var m = new Modelo("cerveza_rota") { Tolerancia = .002f, RadioSombra = .06f }; var t = m.Pieza("Todo"); Mat vid = new("#8A4A14", .95f), pap = Mat.Mate("#F6ECCF"), rojo = Mat.Mate("#B3202C"), oro = Mat.Metalico("#E2B23C", .7f);
+        Color a = "#6B340E", b = "#B86A20"; const float R = .06f;
+        // Charco de cerveza con su corona de espuma
+        float Borde(float g) => .165f + .02f * Sin(g * 3 + 1) + .012f * Sin(g * 5 + .4f);
+        t.Mas(Medida(p => { float g = MathF.Atan2(p.Z, p.X), r = MathF.Sqrt(p.X * p.X + p.Z * p.Z); V2 q = new((r - Borde(g)) * .85f + .006f, Math.Abs(p.Y) - .006f); return Math.Min(Math.Max(q.X, q.Y), 0) + V2.Max(q, V2.Zero).Length() - .006f; }, V(-.21f, -.014f, -.21f), V(.21f, .014f, .21f)), new Mat("#E9A32B", .95f), .006f);
+        // Espuma a pegotes, no una hilera
+        var es = new List<Forma>(); foreach (var (g0, n) in new[] { (.5f, 7), (2.5f, 8), (4.1f, 5) }) for (int i = 0; i < n; i++) { float g = g0 + (i - n / 2f) * .13f, r = Borde(g) - .012f - .035f * Azar.Celda(i, n), k = .014f + .016f * Azar.Celda(i, n + 7); es.Add(Elipse(V(MathF.Cos(g) * r, .011f, MathF.Sin(g) * r), V(k * 1.2f, k * .55f, k * 1.2f))); }
+        t.Mas(Fundir(.01f, es.ToArray()), new Mat("#FFF8E6", .35f), .006f);
+        // El botellín, de pie en el taller y luego tumbado; el corte va por debajo de la boca
+        Forma Tumba(Forma f) => f.Girar(90, 0, 0).Mover(0, R + .006f, -.17f).Girar(0, 32, 0);
+        float Filo(V3 p) { float g = MathF.Atan2(p.Z, p.X); return .272f + .013f * Sin(g * 3 + 1) + .007f * Sin(g * 5); }
+        Forma casco = Torno(V(0, 0, 0), true, (.04f, .008f), (.05f, 0), (R, .012f), (R, .165f), (.056f, .195f), (.042f, .23f), (.031f, .262f), (.027f, .31f)).Menos(Medida(p => (Filo(p) - p.Y) * .7f, new V3(-.3f), new V3(.4f)), .002f).Menos(Torno(V(0, 0, 0), true, (.0f, .2f), (.026f, .22f), (.021f, .26f), (.019f, .33f)), .002f);
+        t.Mas(Tumba(casco), vid, .0055f, p => Color.Mezcla(a, b, Math.Clamp(p.Y * 6.5f, 0, 1)));
+        t.Mas(Tumba(Torno(V(0, 0, 0), false, (.04f, .04f), (R + .003f, .04f), (R + .003f, .145f), (.04f, .145f))), pap, .0055f);
+        foreach (float y in new[] { .044f, .131f }) t.Mas(Tumba(Torno(V(0, 0, 0), false, (.04f, y), (R + .0055f, y), (R + .0055f, y + .01f), (.04f, y + .01f))), rojo, .0045f);
+        for (int k = 0; k < 2; k++) t.Mas(Tumba(Enrollar(Texto("OLE", .046f, .011f), R + .003f).Girar(0, k * 180, 0).Mover(0, .093f, 0)), rojo, .0035f);
+        // Cuello partido, con su collarín y la chapa puesta
+        Forma Cae(Forma f) => f.Girar(90, 0, 0).Mover(0, .032f, -.05f).Girar(0, 118, 0).Mover(.03f, 0, .145f);
+        t.Mas(Cae(Torno(V(0, 0, 0), true, (.03f, -.02f), (.027f, .03f), (.0225f, .085f), (.022f, .1f), (.026f, .104f), (.026f, .116f)).Menos(Medida(p => (p.Y - .004f - .01f * Sin(MathF.Atan2(p.Z, p.X) * 5)) * .7f, new V3(-.2f), new V3(.2f)), .002f).Menos(Capsula(V(0, -.02f, 0), V(0, .04f, 0), .02f, .014f), .002f)), vid, .0045f, p => Color.Mezcla(a, b, Math.Clamp(p.Y * 15f, 0, 1)));
+        t.Mas(Cae(Torno(V(0, 0, 0), false, (.012f, .045f), (.0285f, .045f), (.0255f, .08f), (.012f, .08f))), pap, .005f);
+        t.Mas(Cae(Cilindro(V(0, .106f, 0), V(0, .13f, 0), .031f, .026f, .005f).Relieve(.003f, p => .002f * Sin(MathF.Atan2(p.Z, p.X) * 12))), oro, .0045f);
+        // Cristales gordos, de los que se ven y se esquivan
+        var cr = new List<Forma>(); foreach (var (x, z, k, g) in new[] { (-.075f, .125f, .036f, 20f), (-.12f, .05f, .028f, 130f), (.115f, -.075f, .034f, 250f), (.15f, .02f, .024f, 70f) }) cr.Add(Silueta(.012f, .002f, false, (-k * .8f, -k * .5f), (k * .7f, -k * .7f), (k * .25f, k)).Girar(58, g, 0).Mover(x, .026f, z));
+        t.Mas(Union(cr.ToArray()), new Mat("#C9822C", .95f), .0045f); return m;
     }
 
     [Escultura] static Modelo Moneda()

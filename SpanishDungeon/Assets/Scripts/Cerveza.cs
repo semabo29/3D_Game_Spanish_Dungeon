@@ -6,7 +6,12 @@ public class CervezaRota : MonoBehaviour
     [SerializeField] private float duracionBorrachera = 4f;
     [SerializeField] private AudioClip SonidoBeber;
 
-    void Awake() => Escultura.Vestir(gameObject);
+    void Awake()
+    {
+        Escultura.Vestir(gameObject);
+        // Un poco mayor que el resto del atrezo: hay que verla para esquivarla
+        if (Escultura.Existe("cerveza_rota")) foreach (Transform t in transform) t.localScale *= 1.5f;
+    }
 
     void Start()
     {

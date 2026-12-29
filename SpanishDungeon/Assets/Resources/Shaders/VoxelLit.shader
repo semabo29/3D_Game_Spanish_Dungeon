@@ -15,7 +15,7 @@ Shader "SpanishDungeon/VoxelLit"
         LOD 200
 
         CGPROGRAM
-        #pragma surface surf Esculpido fullforwardshadows vertex:vert
+        #pragma surface surf Esculpido fullforwardshadows noforwardadd vertex:vert
         #pragma target 3.0
         #pragma multi_compile_instancing
 
@@ -25,6 +25,11 @@ Shader "SpanishDungeon/VoxelLit"
         UNITY_INSTANCING_BUFFER_END(Props)
         half _EmissionBoost;
 
+        // Luces puntuales cercanas (las rellena Lamparas.cs): xyz posición, w = 1/alcance²
+        float4 _LampPos[8];
+        float4 _LampColor[8];
+        float _LampNum;
+
         struct Input
         {
             float4 color : COLOR;
@@ -32,6 +37,7 @@ Shader "SpanishDungeon/VoxelLit"
             float3 opos;
             float3 viewDir;
             float3 worldNormal;
+            float3 worldPos;
         };
 
         struct Salida
@@ -106,6 +112,19 @@ Shader "SpanishDungeon/VoxelLit"
             o.Piel = pat == 2.0 ? 1.0 : 0.0;
             o.Emission = c * e * _EmissionBoost
                        + cielo * rincon * (1.0 - e) * (metal * c * 1.5 + fres * (0.1 + 0.5 * brillo) * step(0.01, brillo));
+            for (int i = 0; i < 8; i++)
+            {
+                if (i >= (int)_LampNum) break;
+                float3 l = _LampPos[i].xyz - IN.worldPos;
+                float d2 = dot(l, l) * _LampPos[i].w;
+                if (d2 >= 1.0) continue;
+                l = normalize(l);
+                half nl = dot(N, l);
+                half3 dif = saturate(nl) + o.Piel * half3(0.22, 0.07, 0.04) * saturate(0.6 - abs(nl));
+                half ex = exp2(brillo * 9.0 + 1.0);
+                half sp = pow(saturate(dot(N, normalize(l + V))), ex) * (ex + 8.0) * 0.03 * brillo * saturate(nl * 4.0);
+                o.Emission += (o.Albedo * dif + o.Spec * sp) * _LampColor[i].rgb * (saturate((1.0 - d2) * 4.0) / (1.0 + 25.0 * d2)) * lerp(1.0, rincon, 0.45);
+            }
             o.Alpha = 1.0;
         }
         ENDCG

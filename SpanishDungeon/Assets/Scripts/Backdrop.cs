@@ -388,10 +388,10 @@ public class Backdrop : MonoBehaviour
                 Row(i => VoxelModels.House(i + 40, night), 4.2f, 15f, Horizon - 0.15f, 330f, 0.07f, 0f, 0.2f, 3);
                 break;
 
-            case 3: // Las Ramblas: ensanche y la basílica de las torres
+            case 3: // Las Ramblas: ensanche y el mercado de abastos
                 Place(VoxelModels.Sun(false), -6f, 3.5f, 600f, 0.02f, false);
                 Clouds(4, 2.4f, 3.9f);
-                Place(VoxelModels.Spires(), 3.5f, Horizon - 0.2f, 360f, 0.06f);
+                Place(VoxelModels.Spires(), -5.9f, Horizon - 0.32f, 285f, 0.085f);
                 Row(i => VoxelModels.Eixample(i, night), -15f, 15f, Horizon - 0.25f, 300f, 0.08f, 0.05f, 0.3f, 4);
                 break;
 

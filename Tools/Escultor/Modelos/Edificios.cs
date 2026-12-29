@@ -446,25 +446,42 @@ static class Edificios
         o.Caja(-w * .28f, h + .1f, .2f, .34f, .22f, .3f, mur, .012f, "FTLRB"); foreach (float x in new[] { .12f, .2f, .5f }) { o.Torno(V(x, h, .15f), 6, Mat.Piedra("#A86444"), new[] { (.03f, 0f), (.03f, .16f), (.045f, .165f), (.04f, .19f), (0f, .22f) }); }
     });
 
-    // ================================================================ Basílica de torres de panal
-    [Escultura] static IEnumerable<Modelo> Agujas() => Hacer("spires", o =>
+    // ================================================================ Mercado de abastos (edificio inventado)
+    // Nave ancha de hierro y cristal con abanico de vidrieras, tenderetes y una torre de reloj a un lado.
+    // Se sigue llamando "spires" porque es el nombre con el que lo pide el paisaje de Las Ramblas.
+    [Escultura] static IEnumerable<Modelo> Mercado() => Hacer("spires", o =>
     {
-        Mat pi = Mat.Piedra("#D9C096"), cl = Mat.Piedra("#EAD9B4"), os = Mat.Mate("#54422F"); o.Z = -.2f; Color[] vid = { "#3F6FA8", "#B8453A", "#D9A02E", "#3E8A5A" };
-        // Cuerpo bajo: tres portales de arco parabólico, rosetón de colmena y contrafuertes en hueso
-        foreach (var (x, w, h) in new[] { (0f, .42f, .82f), (-.62f, .3f, .6f), (.62f, .3f, .6f) }) { o.Vano(x, 0, w, h, h * .72f); o.Panel(x, 0, w, h, h * .72f, -.12f, Mat.Madera("#5E3C24"), "#2E2018", .35f); for (int k = 0; k < 2; k++) o.Moldura(x, 0, w + k * .07f, h + k * .05f, (h + k * .05f) * .72f, .035f, .045f - k * .022f, k == 0 ? cl : pi); o.Barra(x, h * .3f, -.125f, .012f, h * .6f, .01f, os); }
-        o.Muro(-1.12f, 1.12f, 0, 1.05f, pi, .08f, "#B89C74", .2f); Cuerpo(o, -1.12f, 1.12f, 0, 1.05f, -.2f, .28f, pi);
-        for (int q = 0; q < 7; q++) { float a = q * MathF.PI / 3; V2 c = q == 6 ? V2.Zero : new(MathF.Sin(a) * .098f, MathF.Cos(a) * .098f); var hex = Circ(c.X, 1.02f + c.Y, .05f, 6); o.Extr(Circ(c.X, 1.02f + c.Y, .056f, 6), -.235f, -.2f, cl, .008f); o.Extr(hex, -.238f, -.2f, Mat.Ventana(vid[q % 4])); }
-        o.Extr(Arco2(0, .8f, .5f, .5f, .46f, 12), -.215f, .1f, pi, .02f, true);
-        foreach (float x in new[] { -1.06f, -.33f, .33f, 1.06f }) { o.Tubo(cl, 6, (V(x, -.01f, -.285f), .05f), (V(x, .5f, -.235f), .036f), (V(x, 1.02f, -.21f), .044f)); o.Torno(V(x, 1.02f, -.21f), 6, cl, new[] { (.055f, 0f), (.03f, .06f), (.045f, .1f), (.004f, .24f) }); }
-        for (int i = 0; i < 6; i++) { float x = -.92f + i * .125f; if (i > 2) x = .92f - (i - 3) * .125f; o.Vano(x, .72f, .05f, .2f, .025f); o.Panel(x, .72f, .05f, .2f, .025f, o.Z - .003f, Mat.Ventana(vid[i % 4]), null, .1f); }
-        // Torres: husos con celdas hexagonales que se afinan hacia arriba, y remate de cerámica
-        var to = new[] { (-.84f, 2.95f, .235f), (-.3f, 3.85f, .26f), (.3f, 4.1f, .26f), (.84f, 3.25f, .235f) }; Color[] fl = { "#D8453A", "#F0B62C", "#2F8F6A", "#EDE6D4" };
-        for (int t = 0; t < 4; t++)
+        Mat la = Mat.Piedra("#C4683F"), cr = Mat.Piedra("#F1E3C4"), hi = Mat.Metalico("#2F6B5E", .3f), te = Mat.Plastico("#2F7F78"), oro = Mat.Metalico("#E0B040", .6f), ma = Mat.Madera("#6B4226"); o.Z = -.25f;
+        Color[] vid = { "#4FA3B8", "#F0B53A", "#D8553F", "#7DB65A", "#3F78B0" };
+        // Dos alas de ladrillo a franjas, con arcos y toldos
+        foreach (int s in new[] { -1, 1 })
         {
-            var (cx, H, R) = to[t]; float y0 = .95f, hh = H - y0 - .34f; float Ra(float f) => R * (1.0f - .1f * f) * MathF.Pow(1 - f * .985f, .42f) * .98f + .012f; var pf = new (float, float)[10]; for (int i = 0; i < 10; i++) { float f = i / 9f; pf[i] = (Ra(f), f * hh); } o.Torno(V(cx, y0, .03f), 12, pi, pf);
-            int filas = (int)(hh / .25f); for (int j = 0; j < filas; j++) { float f = (j + .8f) / (filas + .6f), r = Ra(f), y = y0 + f * hh; int n = r > .15f ? 5 : 3; for (int i = 0; i < n; i++) { float a = (i - (n - 1) / 2f + (j % 2 == 0 ? .0f : .5f)) * (n == 5 ? 34 : 46); if (Math.Abs(a) > 85) continue; float s = Math.Min(.076f, r * .38f), sl = (Ra(Math.Min(1, f + .03f)) - Ra(f - .03f)) / (.06f * hh); var g = o.T; o.T = Matrix4x4.CreateScale(1, 1, 1) * Matrix4x4.CreateRotationX(-MathF.Atan(sl) * 1f) * Matrix4x4.CreateTranslation(0, 0, -r) * Matrix4x4.CreateRotationY(-a * MathF.PI / 180) * Matrix4x4.CreateTranslation(cx, y, .03f); var hx = Circ(0, 0, s, 6, s * 1.35f); for (int k = 0; k < 6; k++) hx[k] = new(hx[k].Y / 1.35f, hx[k].X * 1.35f); o.Extr(hx, -.01f, .02f, cl, 0, false, .4f, false); var h2 = hx.Select(q => q * .68f).ToArray(); o.Extr(h2, -.0135f, -.01f, os, 0, false, .4f, false); o.T = g; } }
-            float yt = y0 + hh; Mat ce = Mat.Plastico(fl[t]), or = Mat.Metalico("#E0B040", .6f); o.Torno(V(cx, yt - .02f, .03f), 10, or, new[] { (.045f, 0f), (.06f, .02f), (.035f, .05f), (.03f, .1f) }); V3 cc = V(cx, yt + .2f, .03f); o.Bola(cc, V(.075f, .085f, .075f), ce, 9, 6); for (int k = 0; k < 8; k++) { float a = k * MathF.PI / 4; V3 d = V(MathF.Cos(a), MathF.Sin(a), 0); o.Tubo(k % 2 == 0 ? Mat.Plastico("#F4EFE0") : ce, 5, (cc + d * .06f, .026f), (cc + d * .125f, .014f)); }
+            float c = s * 1.32f; for (int k = -1; k < 2; k++) { float x = c + k * .27f; o.Vano(x, .02f, .19f, .5f, .095f); o.Panel(x, .02f, .19f, .5f, .095f, -.2f, Mat.Ventana(Vidrio), VidrioAlto, .3f); o.Moldura(x, .02f, .19f, .5f, .095f, .025f, .03f, cr); o.Barra(x, .27f, -.206f, .012f, .5f, .01f, hi); }
+            o.Muro(c - .44f, c + .44f, 0, .92f, la, .06f, "#9C4F30", .12f); Cuerpo(o, c - .44f, c + .44f, 0, .92f, -.25f, .3f, la);
+            for (int k = 0; k < 3; k++) o.Fac(c, .62f + k * .09f, .88f, .03f, .012f, cr, 0); Cornisa(o, c, .92f, .9f, cr);
+            for (int k = -1; k < 2; k++) { float x = c + k * .27f; Mat to = Mat.Tela(vid[(k + 2 + (s > 0 ? 2 : 0)) % 5]), bl = Mat.Tela("#F6F0E2"); for (int q = 0; q < 6; q++) { float a = x - .12f + q * .04f; o.Quad(V(a, .36f, -.43f), V(a + .04f, .36f, -.43f), V(a + .04f, .45f, -.255f), V(a, .45f, -.255f), V3.Normalize(V(0, .9f, -.45f)), q % 2 == 0 ? to : bl); o.Quad(V(a, .325f, -.432f), V(a + .04f, .325f, -.432f), V(a + .04f, .361f, -.432f), V(a, .361f, -.432f), -V3.UnitZ, q % 2 == 0 ? to : bl); } }
+            foreach (float x in new[] { c - .4f, c, c + .4f }) o.Torno(V(x, .97f, -.2f), 8, cr, new[] { (.05f, 0f), (.03f, .03f), (.055f, .08f), (.04f, .13f), (0f, .16f) });
         }
+        // Nave central: testero de cristal en abanico sobre cinco puertas
+        const float W = 1.76f, Y = .62f, A = .86f; o.Z = -.32f;
+        for (int k = -2; k < 3; k++) { float x = k * .32f; o.Vano(x, 0, .24f, .46f, .05f); o.Panel(x, 0, .24f, .46f, .05f, -.27f, k == 0 ? ma : Mat.Ventana(Vidrio), k == 0 ? "#3A2416" : VidrioAlto, .3f); o.Barra(x, .23f, -.276f, .012f, .46f, .01f, hi); }
+        o.Muro(-W / 2, W / 2, 0, Y, cr, .05f, "#D3BE95", .12f); Cuerpo(o, -W / 2, W / 2, 0, Y, -.32f, .3f, cr);
+        V2 P(float g, float r) => new(MathF.Cos(g) * r * W / 2, Y + MathF.Sin(g) * r * A); const int N = 14; float[] ani = { .2f, .46f, .72f, .93f };
+        for (int i = 0; i < N; i++) for (int r = 0; r < 3; r++) { float g0 = MathF.PI * i / N, g1 = MathF.PI * (i + 1) / N; V2 a = P(g0, ani[r]), b = P(g1, ani[r]), c = P(g1, ani[r + 1]), d = P(g0, ani[r + 1]); o.Extr(new[] { a, b, c, d }, -.3f, -.29f, Mat.Ventana(vid[(i * 2 + r * 3) % 5]), 0, false, .8f, false); }
+        for (int i = 0; i <= N; i++) { float g = MathF.PI * i / N; V2 a = P(g, .2f), b = P(g, .95f); o.Trazo(a, b, -.33f, .009f, .03f, hi); }
+        foreach (float r in new[] { .46f, .72f }) for (int i = 0; i < N; i++) o.Trazo(P(MathF.PI * i / N, r), P(MathF.PI * (i + 1) / N, r), -.33f, .009f, .03f, hi);
+        // Sol de cerámica en el centro del abanico y arco de la nave
+        var so = new List<V2>(); for (int i = 0; i <= 12; i++) so.Add(P(MathF.PI * i / 12, .2f)); o.Extr(so, -.35f, -.29f, oro, .01f);
+        for (int i = 0; i < 20; i++) { float g0 = MathF.PI * i / 20, g1 = MathF.PI * (i + 1) / 20; o.Extr(new[] { P(g0, .92f), P(g1, .92f), P(g1, 1.04f), P(g0, 1.04f) }, -.38f, .3f, i % 2 == 0 ? te : cr, .008f, true); }
+        o.Fac(0, Y, W + .06f, .05f, .07f, hi); o.Caja(0, Y + .02f, -.4f, .98f, .16f, .03f, te, .008f); o.Rotulo("MERCADO", 0, Y + .02f, -.415f, .1f, .011f, .012f, oro);
+        o.Torno(V(0, Y + A * 1.03f, -.1f), 10, te, new[] { (.13f, 0f), (.13f, .1f), (.17f, .11f), (.12f, .2f), (.03f, .27f), (.012f, .4f), (0f, .42f) }); o.Bola(V(0, Y + A * 1.03f + .43f, -.1f), .03f, oro, 8, 5);
+        // Torre del reloj, solo a un lado: rompe la simetría y se reconoce de lejos
+        const float T = 2.06f; o.Z = -.3f; o.Vano(T, .5f, .1f, .3f, .05f); o.Panel(T, .5f, .1f, .3f, .05f, -.26f, Mat.Ventana(Vidrio), VidrioAlto, .3f); o.Vano(T, 1.0f, .1f, .3f, .05f); o.Panel(T, 1.0f, .1f, .3f, .05f, -.26f, Mat.Ventana(Vidrio), VidrioAlto, .3f);
+        o.Muro(T - .22f, T + .22f, 0, 1.95f, la, .04f, "#9C4F30", .12f); Cuerpo(o, T - .22f, T + .22f, 0, 1.95f, -.3f, .14f, la); for (int k = 0; k < 7; k++) o.Fac(T, .2f + k * .19f, .44f, .025f, .01f, cr, 0);
+        o.Extr(Circ(T, 1.68f, .165f, 20), -.335f, -.3f, cr, .012f); o.Extr(Circ(T, 1.68f, .13f, 20), -.34f, -.335f, Mat.Mate("#FFFDF4")); o.Trazo(new(T, 1.68f), new(T, 1.775f), -.348f, .009f, .006f, hi); o.Trazo(new(T, 1.68f), new(T + .06f, 1.65f), -.348f, .011f, .006f, hi);
+        for (int k = 0; k < 12; k++) { float g = MathF.PI * k / 6; o.Trazo(new(T + MathF.Cos(g) * .1f, 1.68f + MathF.Sin(g) * .1f), new(T + MathF.Cos(g) * .115f, 1.68f + MathF.Sin(g) * .115f), -.345f, .006f, .004f, hi); }
+        o.Caja(T, 1.98f, -.08f, .54f, .06f, .54f, cr, .014f, "FTLRB"); foreach (int x in new[] { -1, 1 }) foreach (int z in new[] { -1, 1 }) o.Caja(T + x * .17f, 2.13f, -.08f + z * .17f, .06f, .26f, .06f, cr, .006f, "FBLR"); o.Bola(V(T, 2.14f, -.08f), V(.07f, .08f, .07f), oro, 10, 6);
+        o.Caja(T, 2.28f, -.08f, .5f, .05f, .5f, cr, .012f, "FTLRB"); o.Torno(V(T, 2.3f, -.08f), 8, te, new[] { (.25f, 0f), (.22f, .1f), (.13f, .24f), (.05f, .36f), (.015f, .46f), (0f, .6f) }); o.Bola(V(T, 2.88f, -.08f), .035f, oro, 8, 5);
     });
 
     // ================================================================ Rascacielos de playa
