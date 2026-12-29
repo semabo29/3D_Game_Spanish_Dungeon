@@ -5,6 +5,15 @@ using System.Diagnostics; using System.Reflection;
 static class Programa
 {
     public static bool Detalle;   // --detalle: triángulos de cada capa
+    // El paisaje del fondo se simplifica más: ahí los triángulos cuestan fotogramas y no se ven.
+    // En lo que está en primer plano no: se agujerean las chapas finas y se deshilachan las cenefas
+    static readonly (string pre, float k)[] Ligeros =
+    {
+        ("zm_granvia", 2f), ("eixample", 2f), ("hotel", 2f), ("castle", 2f), ("congreso", 2f), ("bullring", 2f),   // sin biseles menudos (ver Obra.Caja)
+        ("zm_mountain", 1.8f), ("zm_mesa", 1.8f), ("zm_pine", 1.8f), ("zm_cactus", 1.8f),
+    };
+    public static float Aligerar(string nombre) { foreach (var (pre, k) in Ligeros) if (nombre.StartsWith(pre)) return k; return 1f; }
+
     static void Main(string[] args)
     {
         Detalle = args.Contains("--detalle"); args = args.Where(a => !a.StartsWith("--")).ToArray();

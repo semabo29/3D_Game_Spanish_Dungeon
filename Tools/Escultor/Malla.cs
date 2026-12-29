@@ -69,7 +69,7 @@ public sealed class Malla
         for (int ci = 0; ci < pz.Capas.Count; ci++)
         {
             Capa ca = pz.Capas[ci]; V3 tam = ca.F.Max - ca.F.Min; float mayor = Math.Max(tam.X, Math.Max(tam.Y, tam.Z));
-            float res = ca.Res > 0 ? ca.Res : Math.Clamp(mayor / 60f, 0.004f, 0.05f), tol = ca.Tol > 0 ? ca.Tol : mo.Tolerancia;
+            float res = ca.Res > 0 ? ca.Res : Math.Clamp(mayor / 60f, 0.004f, 0.05f), tol = (ca.Tol > 0 ? ca.Tol : mo.Tolerancia) * Programa.Aligerar(mo.Nombre);
             var (v, t) = Superficie(ca.F, res); if (v.Count == 0) { Console.WriteLine($"  AVISO {mo.Nombre}/{pz.Nombre} capa {ci}: no sale ninguna superficie (¿res demasiado grande?)"); continue; }
             Color Col(V3 p) => ca.Pinta != null ? ca.Pinta(p) : ca.M.C;
             Color[] col = ca.Pinta != null ? v.Select(Col).ToArray() : null;

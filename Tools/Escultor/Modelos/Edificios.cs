@@ -31,7 +31,7 @@ static class Edificios
         // Caja biselada. caras: F frente, B detrás, T arriba, D abajo, L izquierda, R derecha
         public void Caja(float x, float y, float z, float w, float h, float d, Mat k, float b = .006f, string caras = "FTLR")
         {
-            Bulto(Forma.Caja(V(x, y, z), V(w, h, d), .001f)); V3 c = V(x, y, z), e = V(w, h, d) / 2; b = Math.Min(b, Math.Min(w, Math.Min(h, d)) * .35f);
+            Bulto(Forma.Caja(V(x, y, z), V(w, h, d), .001f)); V3 c = V(x, y, z), e = V(w, h, d) / 2; b = Math.Min(b, Math.Min(w, Math.Min(h, d)) * .35f); if (Programa.Aligerar(Nombre) >= 2f && Math.Min(w, Math.Min(h, d)) < .05f) b = 0f;   // de lejos no se ve
             var ns = new List<(V3 n, V3 u, V3 v, float a, float eu, float ev, char q)> { (-V3.UnitZ, V3.UnitX, V3.UnitY, e.Z, e.X, e.Y, 'F'), (V3.UnitZ, V3.UnitX, V3.UnitY, e.Z, e.X, e.Y, 'B'), (V3.UnitY, V3.UnitX, V3.UnitZ, e.Y, e.X, e.Z, 'T'), (-V3.UnitY, V3.UnitX, V3.UnitZ, e.Y, e.X, e.Z, 'D'), (-V3.UnitX, V3.UnitZ, V3.UnitY, e.X, e.Z, e.Y, 'L'), (V3.UnitX, V3.UnitZ, V3.UnitY, e.X, e.Z, e.Y, 'R') };
             ns = ns.Where(q => caras.Contains(q.q)).ToList();
             float R(V3 dir) => b > 0 && ns.Any(q => V3.Dot(q.n, dir) > .5f) ? b : 0f;   // solo se bisela contra caras que existen
