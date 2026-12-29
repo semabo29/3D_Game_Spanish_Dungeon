@@ -392,7 +392,7 @@ public class GameHUD : MonoBehaviour
         achievementPanel = NewRect("Achievement", root);
         achievementPanel.anchorMin = achievementPanel.anchorMax = achievementPanel.pivot = new Vector2(1f, 1f);
         achievementPanel.sizeDelta = new Vector2(560f, 160f);
-        achievementPanel.anchoredPosition = new Vector2(600f, -120f);
+        achievementPanel.anchoredPosition = new Vector2(600f, -12f);
         Image achBorder = CreateImage("Border", achievementPanel, new Color(1f, 0.78f, 0.15f));
         Stretch(achBorder.rectTransform);
         Image achBack = CreateImage("Back", achievementPanel, new Color(0.08f, 0.06f, 0.1f, 0.95f));
@@ -897,7 +897,7 @@ public class GameHUD : MonoBehaviour
         achievementPanel.gameObject.SetActive(true);
 
         float t = 0f;
-        Vector2 hidden = new Vector2(600f, -120f), shown = new Vector2(-28f, -120f);
+        Vector2 hidden = new Vector2(600f, -12f), shown = new Vector2(-28f, -12f);
         while (t < 1f)
         {
             t += Time.unscaledDeltaTime / 0.35f;
