@@ -15,7 +15,10 @@ public class PedroDecrees : MonoBehaviour
     private Pedro pedro;
     private PedroStats stats;
     private float timer;
+    private SpikeTrap trampa;
     private Vector3 lastPlayerTile;
+    private readonly List<DangerMarker> markers = new List<DangerMarker>();
+    private readonly List<Transform> stamps = new List<Transform>();
 
     private static readonly string[] Shouts = { "¡Sello de Hacienda!", "¡Inspección fiscal!", "¡Decreto ley!", "¡Paralela que te crió!" };
 
@@ -35,6 +38,9 @@ public class PedroDecrees : MonoBehaviour
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;
+        // Con los pinchos fuera no habría forma de salir de la marca: espera a que se escondan
+        if (trampa == null) trampa = FindObjectOfType<SpikeTrap>();
+        if (trampa != null && trampa.TiempoLibre < warning + 0.15f) return;
         bool phase2 = pedro != null && pedro.Phase2;
         timer = phase2 ? phase2Interval : interval;
         StartCoroutine(Cast(player, phase2));
@@ -69,7 +75,6 @@ public class PedroDecrees : MonoBehaviour
             cells.Add(Key(c + Vector3.back));
         }
 
-        List<DangerMarker> markers = new List<DangerMarker>();
         foreach (Vector2Int k in cells)
         {
             DangerMarker m = DangerMarker.Create(parent, new Vector3(k.x, 0f, k.y));
@@ -78,7 +83,6 @@ public class PedroDecrees : MonoBehaviour
         }
 
         // Sellos que bajan desde el cielo durante el aviso
-        List<Transform> stamps = new List<Transform>();
         foreach (Vector3 c in centers)
         {
             GameObject s = VoxelLib.Spawn("SelloHacienda", VoxelModels.Sello(), parent, new Vector3(c.x, 6f, c.z), Quaternion.identity);
@@ -132,7 +136,16 @@ public class PedroDecrees : MonoBehaviour
         }
 
         foreach (DangerMarker m in markers) if (m != null) Destroy(m.gameObject);
+        markers.Clear();
         yield return new WaitForSeconds(0.25f);
+        foreach (Transform s in stamps) if (s != null) Destroy(s.gameObject);
+        stamps.Clear();
+    }
+
+    // Si dimite con un sello en el aire, no deja el sello ni las marcas rojas colgados en la sala
+    void OnDestroy()
+    {
+        foreach (DangerMarker m in markers) if (m != null) Destroy(m.gameObject);
         foreach (Transform s in stamps) if (s != null) Destroy(s.gameObject);
     }
 

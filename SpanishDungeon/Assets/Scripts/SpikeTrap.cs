@@ -24,6 +24,8 @@ public class SpikeTrap : MonoBehaviour
     private bool isDangerous = false;
     private DangerMarker marker;
     private bool isWarning = false;
+    // Segundos que quedan hasta que salgan los pinchos (0 si ya están fuera)
+    public float TiempoLibre => isDangerous ? 0f : Mathf.Max(0f, timeInactive - timer);
     private float timer = 0f;
     private Vector3 escala = Vector3.one;
     private Renderer[] dibujos = new Renderer[0];
@@ -45,8 +47,21 @@ public class SpikeTrap : MonoBehaviour
         SetTrapState(false);
     }
 
+    private bool apagada;
+
+    // Derrotado el Presidente, sus pinchos se esconden para siempre: nadie muere camino de la puerta
+    public static void ApagarTodas()
+    {
+        foreach (SpikeTrap t in FindObjectsOfType<SpikeTrap>())
+        {
+            t.SetTrapState(false);
+            t.apagada = true;
+        }
+    }
+
     void Update()
     {
+        if (apagada) return;
         timer += Time.deltaTime;
 
         if (isDangerous && timer >= timeActive)

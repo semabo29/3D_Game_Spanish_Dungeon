@@ -130,6 +130,7 @@ public class PedroStats : MonoBehaviour, IBossHealth
             if (ps != null) for (int i = 0; i < bonusCoinsOnDeath; i++) ps.AddCoin();
         }
 
+        SpikeTrap.ApagarTodas();
         Achievements.OnBossDefeated();
         Destroy(gameObject);
     }

@@ -19,6 +19,8 @@ public class PlayerController : MonoBehaviour
     [Header("Control")]
     [Tooltip("Tiempo durante el que se recuerda una tecla pulsada a mitad de un paso")]
     [SerializeField] private float inputBufferTime = 0.2f;
+    // Con esto un giro completo dura menos que un paso: girar ya no retrasa el siguiente movimiento
+    private const float GiroRapido = 28f;
     private Vector3 bufferedDirection;
     private float bufferedAt = -10f;
     private Vector3 lastAxisDirection;
@@ -121,7 +123,7 @@ public class PlayerController : MonoBehaviour
             float speed = moveSpeed * (powerUps != null ? powerUps.SpeedMultiplier : 1f) * Estampitas.SpeedMultiplier;
             transform.position = Vector3.MoveTowards(transform.position, targetPosition, speed * Time.deltaTime);
 
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 15f * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, GiroRapido * Time.deltaTime);
 
             if (Quaternion.Angle(transform.rotation, targetRotation) < 1f)
             {

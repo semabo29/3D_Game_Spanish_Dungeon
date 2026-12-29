@@ -88,6 +88,9 @@ public class Pedro : MonoBehaviour
                 transform.position = targetPosition;
                 isMoving = false;
                 waitTimer = waitTimePerTile;
+                // Si ha acabado en la casilla de Torrento, se aparta enseguida: no se queda dentro de él
+                PlayerController p = PlayerController.Instance;
+                if (fleeTimer > 0f && p != null && (p.targetPosition - targetPosition).sqrMagnitude < 0.25f) waitTimer = 0.05f;
             }
         }
 

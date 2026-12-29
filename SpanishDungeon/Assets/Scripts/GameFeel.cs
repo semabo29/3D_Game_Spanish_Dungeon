@@ -263,7 +263,7 @@ public class GameFeel : MonoBehaviour
 
     // ---------- Texto flotante ----------
 
-    public static void FloatingText(Vector3 worldPos, string text, Color color, float size = 4f)
+    public static GameObject FloatingText(Vector3 worldPos, string text, Color color, float size = 4f)
     {
         GameObject go = new GameObject("FloatingText");
         go.transform.position = worldPos + Vector3.up * 1.4f;
@@ -283,5 +283,6 @@ public class GameFeel : MonoBehaviour
         tmp.sortingOrder = 100;
 
         go.AddComponent<FloatAndFade>();
+        return go;
     }
 }

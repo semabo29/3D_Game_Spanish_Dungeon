@@ -23,7 +23,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
     private int hp, maxHp;
     private float invuln;
     private bool dead;
-    private bool vulnerable = true;   // se le puede pegar ahora mismo
+    private bool vulnerable;          // se le puede pegar ahora mismo (nunca durante la presentación)
     private bool airborne;            // en el aire no se le puede tocar
     private bool phase2;
     private Transform visual;
@@ -150,7 +150,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         if (dead || airborne) return;
         if (!vulnerable || invuln > 0f)
         {
-            GameFeel.FloatingText(transform.position + Vector3.up * 0.8f, vulnerable ? "¡Ya va, ya va!" : "¡CLONK!", new Color(0.8f, 0.85f, 1f), 4f);
+            Dice(transform.position + Vector3.up * 0.8f, vulnerable ? "¡Ya va, ya va!" : "¡CLONK!", new Color(0.8f, 0.85f, 1f), 4f);
             Sfx.Play(SfxType.Land, 0.6f, 0.6f);
             FxKit.Impact(transform.position + Vector3.up * 0.3f, new Color(0.8f, 0.85f, 1f), 0.6f);
             return;
@@ -168,7 +168,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         FxKit.Impact(transform.position + Vector3.up * 0.3f, new Color(1f, 0.85f, 0.3f), 1.5f);
 
         if (hp <= 0) { Die(dir); return; }
-        GameFeel.FloatingText(transform.position + Vector3.up, HitLine(), Color.white, 4.5f);
+        Dice(transform.position + Vector3.up, HitLine(), Color.white, 4.5f);
         if (!phase2 && hp <= Mathf.CeilToInt(maxHp / 2f))
         {
             phase2 = true;
@@ -179,6 +179,14 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
     }
 
     private bool hitThisCycle;
+
+    // Una frase cada vez: la nueva sustituye a la anterior para que no se pisen
+    private GameObject frase;
+    private void Dice(Vector3 pos, string texto, Color color, float size)
+    {
+        if (frase != null) Destroy(frase);
+        frase = GameFeel.FloatingText(pos, texto, color, size);
+    }
 
     private string HitLine()
     {
@@ -216,7 +224,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         GameFeel.Shake(0.45f, 0.6f);
         Shatter.Explode(gameObject, dir, 110, 9f, 0.13f);
         GameFeel.VoxelBurst(transform.position, new Color(1f, 0.82f, 0.15f), 18, 5f);
-        GameFeel.FloatingText(transform.position + Vector3.up, "¡DERROTADO!", new Color(1f, 0.82f, 0.15f), 7f);
+        Dice(transform.position + Vector3.up, "¡DERROTADO!", new Color(1f, 0.82f, 0.15f), 7f);
         Sfx.Play(SfxType.Achievement, 1f, 0.9f);
         if (GameHUD.Instance != null)
             GameHUD.Instance.ShowToast("¡" + bossName + " DERROTADO! Cruza la puerta", new Color(1f, 0.82f, 0.15f), 2.2f);
@@ -313,8 +321,21 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         Vector3 b = Mathf.Abs(diff.x) > Mathf.Abs(diff.z) ? new Vector3(0f, 0f, Mathf.Sign(diff.z == 0f ? 1f : diff.z)) : new Vector3(Mathf.Sign(diff.x == 0f ? 1f : diff.x), 0f, 0f);
         Vector3 dir = Walkable(transform.position + a) ? a : Walkable(transform.position + b) ? b : Vector3.zero;
         if (dir == Vector3.zero) { yield return new WaitForSeconds(0.2f); yield break; }
+        yield return Avanza(dir, flee, speed);
+    }
+
+    private IEnumerator Avanza(Vector3 dir, bool flee, float speed)
+    {
         Face(dir);
-        yield return MoveTo(transform.position + dir, speed);
+        Vector3 from = transform.position;
+        Vector3 to = from + dir;
+        // Si Torrento le pega a medio paso, retrocede en vez de aplastarlo igualmente
+        while ((transform.position - Cell(Key(to))).sqrMagnitude > 0.0001f)
+        {
+            if (!flee && hitThisCycle) { yield return MoveTo(from, speed * 1.5f); yield break; }
+            transform.position = Vector3.MoveTowards(transform.position, Cell(Key(to)), speed * Time.deltaTime);
+            yield return null;
+        }
     }
 
     private IEnumerator MoveTo(Vector3 target, float speed)
@@ -408,7 +429,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
                 if (path.Count == 0) break;
 
                 Mark(path);
-                GameFeel.FloatingText(transform.position + Vector3.up * 1.2f, "¡Rasca la pata!", new Color(1f, 0.5f, 0.3f), 4f);
+                Dice(transform.position + Vector3.up * 1.2f, "¡Rasca la pata!", new Color(1f, 0.5f, 0.3f), 4f);
                 if (rig != null) rig.SetCharging(true);
                 float warn = phase2 ? 0.6f : 0.95f;
                 for (float w = 0f; w < warn; w += Time.deltaTime)
@@ -446,7 +467,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
             if (rig != null) rig.SetCharging(false);
             GameFeel.Shake(0.3f, 0.25f);
             Sfx.Play(SfxType.Smash, 0.8f, 0.5f);
-            GameFeel.FloatingText(transform.position + Vector3.up * 1.2f, "¡PUM!", Color.white, 5f);
+            Dice(transform.position + Vector3.up * 1.2f, "¡PUM!", Color.white, 5f);
             vulnerable = true;
             hitThisCycle = false;
             ShowDizzy(true);
@@ -576,7 +597,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
             if (cycle % (phase2 ? 5 : 4) == 0)
             {
                 // Se marea de tanto girar
-                GameFeel.FloatingText(transform.position + Vector3.up * 3f, "¡Me mareo!", new Color(1f, 0.9f, 0.4f), 5f);
+                Dice(transform.position + Vector3.up * 3f, "¡Me mareo!", new Color(1f, 0.9f, 0.4f), 5f);
                 vulnerable = true;
                 hitThisCycle = false;
                 ShowDizzy(true);
@@ -588,7 +609,18 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
                 ShowDizzy(false);
                 vulnerable = false;
             }
-            else yield return new WaitForSeconds(phase2 ? 0.1f : 0.25f);
+            else
+            {
+                yield return new WaitForSeconds(phase2 ? 0.1f : 0.25f);
+                // Si Torrento se queda lejos, el molino echa a andar hacia él: no vale esperar sentado
+                Vector3 far = PlayerPos() - transform.position;
+                if (Mathf.Abs(far.x) + Mathf.Abs(far.z) > 3.5f)
+                {
+                    GameFeel.Dust(transform.position - Vector3.up * 0.45f, new Color(0.85f, 0.75f, 0.55f), 3);
+                    yield return Step(false, 3f);
+                    Sfx.Play(SfxType.Land, 0.6f, 0.5f);
+                }
+            }
         }
     }
 
@@ -601,57 +633,87 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
             vulnerable = true;
             if (hitThisCycle)
             {
+                // Tocado: huye y responde con un alud. Hasta que pasa no se le puede volver a pegar
                 hitThisCycle = false;
+                vulnerable = false;
                 for (int i = 0; i < 4 && !dead; i++) yield return Step(true, 6f);
+                yield return Alud();
+                attack = phase2 ? 2.4f : 3.4f;
+                continue;
             }
-            yield return Step(false, phase2 ? 4.2f : 3.2f);
-            if (Key(PlayerPos()) == Key(transform.position)) { HurtPlayer("aplastado por el Basajaun"); hitThisCycle = true; }
+            Vector2Int gap = Key(PlayerPos()) - Key(transform.position);
+            if (Mathf.Abs(gap.x) + Mathf.Abs(gap.y) == 1)
+            {
+                // A un paso de Torrento: avisa antes de echársele encima (hay tiempo de pegarle o apartarse)
+                Vector3 dir = new Vector3(gap.x, 0f, gap.y);
+                Face(dir);
+                Mark(new[] { Key(PlayerPos()) });
+                float warn = phase2 ? 0.45f : 0.6f;
+                for (float w = 0f; w < warn && !hitThisCycle; w += Time.deltaTime)
+                {
+                    visual.localPosition = new Vector3(Mathf.Sin(w * 50f) * 0.03f, -0.5f, -0.15f * Mathf.Clamp01(w / warn));
+                    yield return null;
+                }
+                visual.localPosition = new Vector3(0f, -0.5f, 0f);
+                ClearMarkers();
+                if (hitThisCycle) continue;
+                if (Walkable(transform.position + dir)) yield return Avanza(dir, false, phase2 ? 5.5f : 4.5f);
+            }
+            else yield return Step(false, phase2 ? 4.2f : 3.2f);
+            if (hitThisCycle) continue;
+            if (Key(PlayerPos()) == Key(transform.position)) { HurtPlayer("aplastado por el Basajaun"); hitThisCycle = true; continue; }
             yield return new WaitForSeconds(phase2 ? 0.2f : 0.35f);
             attack -= 0.6f;
             if (attack > 0f) continue;
+            yield return Alud();
             attack = phase2 ? 2.4f : 3.4f;
+        }
+    }
 
-            // ¡Alud! Bolas de nieve que barren filas enteras
-            List<int> rows = new List<int> { Mathf.RoundToInt(PlayerPos().x) };
-            if (phase2) rows.Add(rows[0] + (Random.value < 0.5f ? 2 : -2));
-            List<Vector2Int> cells = new List<Vector2Int>();
-            foreach (int x in rows)
-                for (int z = -8; z <= 8; z++)
-                    if (Walkable(new Vector3(x, 0.5f, z)) || Key(PlayerPos()) == new Vector2Int(x, z)) cells.Add(new Vector2Int(x, z));
-            HashSet<Vector2Int> zone = Mark(cells);
-            GameFeel.FloatingText(transform.position + Vector3.up * 1.6f, "¡ALUD!", new Color(0.8f, 0.95f, 1f), 5f);
-            yield return new WaitForSeconds(phase2 ? 0.8f : 1.1f);
-            ClearMarkers();
+    // ¡Alud! Bolas de nieve que barren filas enteras
+    private readonly List<Transform> balls = new List<Transform>();
+    private IEnumerator Alud()
+    {
+        List<int> rows = new List<int> { Mathf.RoundToInt(PlayerPos().x) };
+        if (phase2) rows.Add(rows[0] + (Random.value < 0.5f ? 2 : -2));
+        List<Vector2Int> cells = new List<Vector2Int>();
+        foreach (int x in rows)
+            for (int z = -8; z <= 8; z++)
+                if (Walkable(new Vector3(x, 0.5f, z)) || Key(PlayerPos()) == new Vector2Int(x, z)) cells.Add(new Vector2Int(x, z));
+        HashSet<Vector2Int> zone = Mark(cells);
+        Dice(transform.position + Vector3.up * 1.6f, "¡ALUD!", new Color(0.8f, 0.95f, 1f), 5f);
+        yield return new WaitForSeconds(phase2 ? 0.8f : 1.1f);
+        ClearMarkers();
 
-            // Las bolas ruedan
-            Transform parent = MapGenerator.Instance != null ? MapGenerator.Instance.transform : null;
-            List<Transform> balls = new List<Transform>();
-            foreach (int x in rows)
-            {
-                GameObject b = VoxelLib.Spawn("BolaNieve", BossModels.BolaNieve(), parent, new Vector3(x, 0.45f, 8f), Quaternion.identity, true);
-                balls.Add(b.transform);
-            }
-            Sfx.Play(SfxType.Thunder, 0.5f, 1.8f);
-            if (rig != null) rig.Cheer();   // ruge con los brazos en alto
-            bool hurt = false;
-            for (float t = 0f; t < 1.1f; t += Time.deltaTime)
-            {
-                float z = Mathf.Lerp(8f, -8f, t / 1.1f);
-                foreach (Transform b in balls)
-                {
-                    b.position = new Vector3(b.position.x, 0.45f, z);
-                    b.Rotate(-600f * Time.deltaTime, 0f, 0f, Space.World);
-                    if (!hurt && Key(PlayerPos()) == Key(b.position) && zone.Contains(Key(PlayerPos()))) { hurt = true; HurtPlayer("sepultado por un alud"); }
-                }
-                yield return null;
-            }
+        // Las bolas ruedan
+        Transform parent = MapGenerator.Instance != null ? MapGenerator.Instance.transform : null;
+        balls.Clear();
+        foreach (int x in rows)
+        {
+            GameObject b = VoxelLib.Spawn("BolaNieve", BossModels.BolaNieve(), parent, new Vector3(x, 0.45f, 8f), Quaternion.identity, true);
+            balls.Add(b.transform);
+        }
+        Sfx.Play(SfxType.Thunder, 0.5f, 1.8f);
+        if (rig != null) rig.Cheer();   // ruge con los brazos en alto
+        bool hurt = false;
+        for (float t = 0f; t < 1.1f; t += Time.deltaTime)
+        {
+            float z = Mathf.Lerp(8f, -8f, t / 1.1f);
             foreach (Transform b in balls)
             {
-                if (b == null) continue;
-                GameFeel.VoxelBurst(b.position, Color.white, 10, 3f);
-                Destroy(b.gameObject);
+                b.position = new Vector3(b.position.x, 0.45f, z);
+                b.Rotate(-600f * Time.deltaTime, 0f, 0f, Space.World);
+                if (!hurt && Key(PlayerPos()) == Key(b.position) && zone.Contains(Key(PlayerPos()))) { hurt = true; HurtPlayer("sepultado por un alud"); }
             }
+            yield return null;
         }
+        foreach (Transform b in balls)
+        {
+            if (b == null) continue;
+            GameFeel.VoxelBurst(b.position, Color.white, 10, 3f);
+            Destroy(b.gameObject);
+        }
+        balls.Clear();
     }
 
     // ===== El Sheriff: dispara en cruz y se esconde =====
@@ -683,7 +745,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
                     cells.Add(new Vector2Int(pc.x, pc.y + i));
                 }
                 HashSet<Vector2Int> zone = Mark(cells);
-                GameFeel.FloatingText(transform.position + Vector3.up * 1.4f, "¡Desenfunda, forastero!", new Color(1f, 0.85f, 0.4f), 4f);
+                Dice(transform.position + Vector3.up * 1.4f, "¡Desenfunda, forastero!", new Color(1f, 0.85f, 0.4f), 4f);
                 yield return new WaitForSeconds(phase2 ? 0.7f : 1.0f);
                 ClearMarkers();
                 Sfx.Play(SfxType.Smash, 1f, 1.8f);
@@ -721,7 +783,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         visual.gameObject.SetActive(true);
         col.enabled = true;
         GameFeel.VoxelBurst(transform.position, new Color(0.85f, 0.65f, 0.4f), 14, 3f);
-        GameFeel.FloatingText(transform.position + Vector3.up * 1.4f, "¡Aquí, forastero!", Color.white, 4f);
+        Dice(transform.position + Vector3.up * 1.4f, "¡Aquí, forastero!", Color.white, 4f);
     }
 
     // ---------- Animación ----------
@@ -764,7 +826,7 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
         // Destello al recibir golpe y parpadeo de invulnerable
         hurtFlash = Mathf.MoveTowards(hurtFlash, 0f, dt * 3f);
         Color c = Color.Lerp(Color.white, new Color(1f, 0.3f, 0.3f), hurtFlash);
-        if (vulnerable && invuln <= 0f && kind != Campaign.BossKind.Basajaun && kind != Campaign.BossKind.Sheriff)
+        if (vulnerable && invuln <= 0f && kind != Campaign.BossKind.Sheriff)
             c = Color.Lerp(c, new Color(1f, 1f, 0.6f), 0.35f + 0.25f * Mathf.Sin(t * 10f));
         foreach (Renderer r in renderers)
         {
@@ -786,6 +848,8 @@ public class ZoneBoss : MonoBehaviour, IBossHealth
     void OnDestroy()
     {
         ClearMarkers();
+        // Si cae a mitad de un alud, las bolas no se quedan congeladas en la sala
+        foreach (Transform b in balls) if (b != null) Destroy(b.gameObject);
     }
 }
 
