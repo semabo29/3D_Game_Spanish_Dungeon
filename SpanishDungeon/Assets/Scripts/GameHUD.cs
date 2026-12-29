@@ -426,7 +426,7 @@ public class GameHUD : MonoBehaviour
         bbrt.pivot = new Vector2(0.5f, 1f);
         bbrt.anchoredPosition = new Vector2(0, Campaign.Active ? -144 : -80); // en la Vuelta, por debajo del cronómetro
         bbrt.sizeDelta = new Vector2(700, 70);
-        bossLabel = CreateText("BossLabel", bbrt, 32, new Color(1f, 0.35f, 0.3f), FontStyles.Bold);
+        bossLabel = CreateText("BossLabel", bbrt, 32, new Color(1f, 0.92f, 0.72f), FontStyles.Bold);
         bossLabel.rectTransform.anchoredPosition = new Vector2(0, 18);
         bossLabel.text = "PEDRO, EL PRESIDENTE";
         Image back = CreateImage("Back", bbrt, new Color(0f, 0f, 0f, 0.7f));
